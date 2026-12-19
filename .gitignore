@@ -13,3 +13,7 @@ output/
 runs/
 models/
 *.pt
+
+# Локальные снимки, разметка и кеш Ultralytics
+/dataset/*
+!/dataset/data.yaml

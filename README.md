@@ -1,102 +1,158 @@
-# Поиск деревьев на фотографиях
+# ![Детектор деревьев · Python 3.11 · Ultralytics YOLOv8m · Open Images V7](docs/assets/cover.svg)
 
-Python-модуль на базе **Ultralytics YOLOv8m Open Images V7**. Принимает снимок или папку и для каждого обнаруженного дерева возвращает координаты рамки и уверенность модели. На копиях фотографий рисует зелёные рамки с русскими подписями. Исходные файлы остаются на месте.
+<p align="center">
+  <a href="#быстрый-старт"><b>Быстрый старт</b></a>　·　
+  <a href="#веса-модели">Веса модели</a>　·　
+  <a href="#свои-снимки">Свои снимки</a>　·　
+  <a href="#python-api">Python API</a>　·　
+  <a href="docs/training.md"><b>Дообучение →</b></a>
+</p>
 
-![Пример работы на фотографии одиночного дерева в поле. Уверенность модели 81%.](docs/result/images/field.jpg)
+Модуль ищет отдельные деревья на фотографии или во всей папке. Для каждого дерева он возвращает **координаты рамки и уверенность модели**. Копии с зелёными рамками и русскими подписями сохраняются отдельно от оригиналов.
 
-[Пример с двумя деревьями](docs/result/images/fort-ord.jpg) · [JSON для обеих фотографий](docs/result/results.json) · [Исходные снимки](examples)
+| [Дерево в поле](examples/field.jpg) | [Два дерева на переднем плане](examples/fort-ord.jpg) |
+|:---:|:---:|
+| [![Одна рамка. Дерево 81%](docs/result/images/field.jpg)](docs/result/images/field.jpg) | [![Две рамки. Деревья 75% и 84%](docs/result/images/fort-ord.jpg)](docs/result/images/fort-ord.jpg) |
+| **1 дерево** · 81% | **2 дерева** · 75% и 84% |
+
+[Открыть JSON для обоих снимков](docs/result/results.json) · [Открыть исходные фотографии](examples/)
+
+> [!NOTE]
+> **Можно запускать без обучения.** При первом запуске детектор скачает готовую модель (около 53 МБ). В Git хранятся код, тесты, примеры и шаблон конфигурации набора данных. Веса остаются на вашем компьютере.
 
 ## Быстрый старт
 
-Для повторения проверенного запуска используйте **Python 3.11**. Все команды выполняются из папки проекта. Если уже скачали ZIP с GitHub, распакуйте его и откройте папку с `main.py`. В этом случае первые две команды с клонированием и переходом в каталог пропустите.
-
-### macOS и Linux
+Понадобится **Python 3.11**. Клонируйте проект под учётной записью с доступом к репозиторию. Если вы уже распаковали ZIP, откройте терминал в папке с `main.py` и перейдите к установке.
 
 ```bash
 git clone https://github.com/ExStyl1/tree-detector.git
 cd tree-detector
+```
+
+### macOS и Linux
+
+```bash
 python3.11 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python main.py --source examples
 ```
 
-### Windows PowerShell
+<details>
+<summary><b>Windows · PowerShell</b></summary>
 
 ```powershell
-git clone https://github.com/ExStyl1/tree-detector.git
-Set-Location tree-detector
 py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe main.py --source examples
 ```
 
-В следующих примерах на Windows вместо `python` можно использовать `.\.venv\Scripts\python.exe`. На macOS и Linux при открытии нового терминала повторно активируйте окружение командой `source .venv/bin/activate`.
+В следующих командах заменяйте `python` на `.\.venv\Scripts\python.exe`, а `yolo` — на `.\.venv\Scripts\yolo.exe`. Активация окружения при таком запуске не требуется.
 
-При первом запуске программа загружает [официальные веса](https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov8m-oiv7.pt) размером около 53 МБ в `models/yolov8m-oiv7.pt` и проверяет SHA-256. Сохранённые веса используются повторно. Если сеть недоступна, файл можно заранее положить по этому пути. Фотографии обрабатываются локально.
+</details>
 
-Откройте **`output/images/`** и **`output/results.json`**. На контрольном запуске на CPU программа нашла одно дерево на `field.jpg` и два дерева на переднем плане на `fort-ord.jpg`. Конкретные оценки могут зависеть от устройства и версии PyTorch.
+### Где посмотреть результат
 
-## Обработка своих фотографий
-
-Замените пути в кавычках. Если в пути есть пробелы, оставьте кавычки.
-
-```bash
-# Одна фотография
-python main.py --source "input/парк.jpg"
-
-# Все снимки в папке
-python main.py --source "input" --output "results/park"
-
-# Меньший размер входа для ускорения на CPU
-python main.py --source "input" --imgsz 640 --conf 0.35 --device cpu
+```text
+output/
+├── images/
+│   ├── field.jpg       ← фотография с одной рамкой
+│   └── fort-ord.jpg    ← фотография с двумя рамками
+└── results.json        ← координаты и уверенность для каждого дерева
 ```
 
-Программа читает JPG, JPEG, PNG, BMP, WebP, TIF и TIFF на верхнем уровне папки. Для многостраничных файлов обрабатывается первый кадр. Для снимков HEIC сначала сохраните копии в JPEG или PNG.
+Это результат контрольного запуска на CPU. Оценки могут немного отличаться в зависимости от оборудования и версии PyTorch. Повторный запуск обновит JSON и одноимённые копии. Чтобы сравнить два запуска, указывайте разные папки через `--output`.
 
-В папке результатов программа обновляет JSON и одноимённые копии изображений. Старые файлы с другими именами остаются в папке. Чтобы сохранить разные запуски отдельно, указывайте разные значения `--output`.
+## Веса модели
 
-| Параметр | По умолчанию | Назначение |
+| Задача | Действие |
+|---|---|
+| Запустить впервые | Укажите `--source`. [Загрузчик](weights.py) скачает `yolov8m-oiv7.pt` в `models/` и проверит SHA-256. |
+| Подготовиться к работе без сети | Установите зависимости и выполните команду ниже. Можно также [скачать файл вручную](https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov8m-oiv7.pt) и положить его в `models/`. |
+| Использовать свои веса | Передайте `--weights путь/к/best.pt`. Нужен детектор с классом `tree`. [Как его дообучить →](docs/training.md) |
+
+Скачать и проверить модель заранее, без обработки фотографий, можно из корня проекта.
+
+```bash
+python -c "from weights import get_weights; print(get_weights())"
+```
+
+При следующих запусках программа использует локальный файл. Снимки обрабатываются на вашем компьютере. Папка `models/` и файлы `*.pt` исключены из Git. Проверка контрольной суммы действует для стандартного файла. Подключайте сторонние веса только из доверенных источников.
+
+<details>
+<summary><b>Почему выбрана версия Open Images V7</b></summary>
+
+В [Open Images V7](https://docs.ultralytics.com/datasets/detect/open-images-v7/) есть класс `Tree` с индексом `553`. В стандартном наборе [COCO](https://docs.ultralytics.com/datasets/detect/coco/) такого класса нет. Детектор ищет класс по имени в `model.names` и передаёт найденный индекс в [predict](https://docs.ultralytics.com/modes/predict/). Поэтому он поддерживает и дообученные модели YOLOv8 или YOLO11, где единственный класс `tree` имеет индекс `0`.
+
+</details>
+
+## Свои снимки
+
+В новом окне терминала на macOS или Linux сначала выполните `source .venv/bin/activate` в корне проекта. Подставьте пути к своим файлам вместо путей из примера.
+
+```bash
+# Один снимок
+python main.py --source "input/парк.jpg"
+
+# Вся папка
+python main.py --source input --output output/park
+
+# Быстрая проверка на процессоре
+python main.py --source input --imgsz 640 --conf 0.35 --device cpu
+```
+
+Поддерживаются **JPEG, PNG, BMP, WebP и TIFF**. Программа читает верхний уровень папки и первый кадр многостраничных файлов. Снимки HEIC перед запуском сохраните в JPEG или PNG.
+
+| Параметр | По умолчанию | Когда менять |
 |---|---|---|
-| `--source` | Обязателен | Путь к изображению или каталогу |
-| `--output` | `output` | Папка для JSON и каталога `images` |
-| `--conf` | `0.35` | Порог уверенности от 0 до 1. Повышайте при ложных срабатываниях, снижайте при пропусках |
-| `--imgsz` | `1280` | Размер входа YOLO, кратный 32. Исходное разрешение выходного изображения сохраняется |
-| `--device` | Выбор Ultralytics | `cpu`, `mps` для Apple Silicon или `0` для первой видеокарты CUDA |
-| `--weights` | `models/yolov8m-oiv7.pt` | Локальный файл детектора YOLO с классом `Tree`. Используйте только доверенные веса |
-| `--font` | Системный шрифт | Путь к TTF с кириллицей, если подписи не отображаются |
+| `--source` | Обязателен | Передайте путь к файлу или папке. |
+| `--output` | `output` | Чтобы сохранять разные запуски отдельно. |
+| `--conf` | `0.35` | Повысьте при ложных срабатываниях, снизьте при пропусках. Диапазон от 0 до 1. |
+| `--imgsz` | `1280` | Уменьшите для ускорения. Размер входа должен быть кратен 32. Размер копии соответствует оригиналу. |
+| `--device` | Автовыбор | `cpu` для процессора, `mps` для Apple Silicon, `0` для первой видеокарты CUDA. |
+| `--weights` | YOLOv8m OIV7 | Путь к своему файлу `.pt`. |
+| `--font` | Системный | Путь к TTF с кириллицей, если шрифт не найден. |
 
-Справка доступна по команде `python main.py --help`. Если в Linux нет шрифтов, установите DejaVu Sans, например пакетом `fonts-dejavu-core` в Ubuntu, или укажите `--font`.
+> [!TIP]
+> **Если соседние деревья попали в одну рамку**, попробуйте увеличить `--imgsz`. На снимке Fort Ord при 640 получилась одна рамка, при 1280 — две. В густом лесу модель всё равно может объединять кроны и пропускать дальние деревья. Для таких сцен и для съёмки с дрона [проверьте модель на своих данных](docs/training.md).
 
-При повреждённом файле программа сообщает его имя и переходит к следующему. Код завершения `0` означает успех, `2` — часть изображений пропущена или ошибка синтаксиса команды, `1` — ошибка обработки, например неверный путь или отсутствие читаемых снимков.
+## Python API
 
-## Использование в Python
+Создайте один экземпляр `TreeDetector` и используйте его для всех снимков. Метод `detect()` возвращает список деревьев без записи файлов. Метод `process()` дополнительно сохраняет размеченные копии и JSON.
 
-Импортируйте класс из корня проекта. Один экземпляр загружает веса один раз.
+```python
+from detector import TreeDetector
+
+detector = TreeDetector(conf=0.35, imgsz=1280)
+
+for tree in detector.detect("examples/field.jpg"):
+    print(tree["bbox"], f'{tree["confidence"]:.0%}')
+
+results = detector.process("examples", output="output")
+print(sum(row["tree_count"] for row in results))
+```
+
+<details>
+<summary><b>Как нарисовать рамки на изображении Pillow</b></summary>
 
 ```python
 from PIL import Image, ImageOps
 from detector import TreeDetector
 
-detector = TreeDetector(conf=0.35, imgsz=1280)
-
-# Только координаты и уверенность, без записи на диск
-trees = detector.detect("examples/field.jpg")
-for tree in trees:
-    print(tree["bbox"], f'{tree["confidence"]:.0%}')
-
-# Разметка уже открытой фотографии
+detector = TreeDetector()
 with Image.open("examples/field.jpg") as original:
     image = ImageOps.exif_transpose(original).convert("RGB")
-marked = detector.draw_boxes(image, trees)
-marked.save("marked.jpg")
 
-# Пакетная обработка с сохранением разметки и JSON
-results = detector.process("examples", output="output")
-print(sum(row["tree_count"] for row in results))
+trees = detector.detect(image)
+marked = detector.draw_boxes(image, trees)
+marked.save("output-marked.jpg")
 ```
 
-`detect()` принимает путь или объект Pillow и возвращает список деревьев. `process()` возвращает список записей по снимкам и сохраняет его в UTF-8. Для одного файла список также содержит одну запись.
+</details>
+
+### Формат JSON
+
+Для одного файла и папки формат одинаковый. В массиве по одной записи на каждый успешно прочитанный снимок.
 
 ```json
 [
@@ -104,48 +160,64 @@ print(sum(row["tree_count"] for row in results))
     "image": "field.jpg",
     "tree_count": 1,
     "trees": [
-      {
-        "id": 1,
-        "bbox": [556, 87, 1171, 565],
-        "confidence": 0.8051747679710388
-      }
+      {"id": 1, "bbox": [556, 87, 1171, 565], "confidence": 0.8051747679710388}
     ]
   }
 ]
 ```
 
-- `id` — номер обнаружения внутри снимка, начиная с 1.
-- `bbox` — целые координаты `[x1, y1, x2, y2]` в пикселях. Первая пара задаёт левый верхний угол, вторая — правый нижний. Начало отсчёта в левом верхнем углу. При чтении из файла учитывается поворот EXIF.
-- `confidence` — уверенность модели от 0 до 1. Для подписи значение округляется до целого процента. Оценка не проходила калибровку вероятности.
-- Если деревья не найдены, запись содержит `"tree_count": 0` и `"trees": []`, а копия снимка сохраняется без рамок.
+- `id` — номер дерева внутри снимка, начиная с 1.
+- `bbox` — левый верхний и правый нижний углы `[x1, y1, x2, y2]` в пикселях. Начало координат в левом верхнем углу. Для файлов учитывается поворот EXIF.
+- `confidence` — уверенность модели от 0 до 1. На изображении она округлена до процента. Калибровка вероятности не проводилась.
 
-## Как работает детектор и где возможны ошибки
+Если деревья не найдены, в JSON будут `"tree_count": 0` и `"trees": []`, а копия снимка сохранится без рамок.
 
-В [Open Images V7](https://docs.ultralytics.com/datasets/detect/open-images-v7/) есть класс `Tree` с индексом 553. При загрузке программа ищет его по имени в `model.names`. Обычные веса, обученные на [COCO](https://docs.ultralytics.com/datasets/detect/coco/), этого класса не содержат. При замене весов подходит дообученная модель YOLOv8 или YOLO11 для детекции с классом `tree`.
+## Дообучение на своих фотографиях
 
-Модуль использует [метод predict](https://docs.ultralytics.com/modes/predict/) и обрабатывает снимки последовательно. Для каждой рамки Pillow добавляет зелёный контур и подпись. У верхнего края кадра подпись переносится внутрь рамки.
+Для обучения подготовьте фотографии и разметку с одним классом `tree`. В репозитории есть [шаблон data.yaml](dataset/data.yaml). После обучения новую модель можно подключить одной командой, не меняя исходные веса.
 
-На снимках с густым лесом модель может выделять полосу леса целиком, объединять соседние деревья и пропускать дальние кроны. На фотографии Fort Ord размер входа 640 дал одну общую рамку, а 1280 — две. Это наблюдение на одном снимке. Для оценки точности на конкретной местности нужны снимки с ручной разметкой. Для аэрофотосъёмки качество следует проверить отдельно.
+```bash
+python main.py --source examples --weights runs/trees/weights/best.pt --output output/custom
+```
 
-## Тесты
+**[Пошаговая инструкция с разметкой, обучением и оценкой качества →](docs/training.md)**
 
-Быстрые проверки без загрузки весов после установки зависимостей:
+## Проверка и помощь
+
+<details>
+<summary><b>Как запустить тесты</b></summary>
+
+Быстрые проверки с подстановкой ответов модели работают без загрузки весов.
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-Полная проверка на CPU с двумя фотографиями и пустым кадром в macOS или Linux:
+Полная проверка на CPU включает две фотографии и пустой кадр.
 
 ```bash
 TREE_DETECTOR_INTEGRATION=1 python -m unittest discover -s tests -v
 ```
 
-В PowerShell перед запуском тестов задайте `$env:TREE_DETECTOR_INTEGRATION = "1"`.
+В PowerShell выполните `$env:TREE_DETECTOR_INTEGRATION = "1"`, затем `.\.venv\Scripts\python.exe -m unittest discover -s tests -v`.
 
-## Источники примеров
+</details>
 
-- `field.jpg` — [Tree in green wheat field](https://commons.wikimedia.org/wiki/File:Tree_in_green_wheat_field_(Unsplash).jpg), Unsplash / Wikimedia Commons, CC0.
-- `fort-ord.jpg` — [Fort Ord Trees](https://commons.wikimedia.org/wiki/File:Fort_Ord_Trees_(7136291309).jpg), Bob Wick, Bureau of Land Management, Wikimedia Commons, Public Domain Mark.
+<details>
+<summary><b>Что делать при ошибке</b></summary>
 
-В каталоге `docs/result` сохранены результаты запуска модели на этих двух снимках. Условия использования Ultralytics и весов опубликованы [на сайте разработчика](https://www.ultralytics.com/license).
+- **Не найден шрифт.** Укажите `--font` с путём к файлу TTF или установите DejaVu Sans. В Ubuntu подойдёт пакет `fonts-dejavu-core`.
+- **Контрольная сумма не совпала.** Проверьте, что в `models/yolov8m-oiv7.pt` находится полный официальный файл. Для дообученных весов используйте отдельный путь и `--weights`.
+- **Пропущен файл.** Программа печатает его имя и переходит к следующему. Проверьте, открывается ли файл.
+- **Код завершения.** `0` — успех, `1` — ошибка обработки, `2` — пропущены некоторые снимки или неверный синтаксис команды. Все параметры доступны через `python main.py --help`.
+
+</details>
+
+<details>
+<summary><b>Источники фотографий и модель</b></summary>
+
+- [Tree in green wheat field](https://commons.wikimedia.org/wiki/File:Tree_in_green_wheat_field_%28Unsplash%29.jpg) · Unsplash / Wikimedia Commons · CC0.
+- [Fort Ord Trees](https://commons.wikimedia.org/wiki/File:Fort_Ord_Trees_%287136291309%29.jpg) · Bob Wick / Bureau of Land Management · Public Domain Mark.
+- [Документация Ultralytics](https://docs.ultralytics.com/datasets/detect/open-images-v7/) · [Условия использования](https://www.ultralytics.com/license).
+
+</details>

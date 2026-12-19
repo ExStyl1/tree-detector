@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-labelledby="title desc">
+  <title id="title">Детектор деревьев</title>
+  <desc id="desc">Python 3.11, Ultralytics YOLOv8m и Open Images V7. Две ели на фоне гор выделены зелёными рамками.</desc>
+  <defs>
+    <linearGradient id="sky" x1=".3" y1=".2" x2=".98" y2=".75">
+      <stop stop-color="#103b36"/><stop offset=".51" stop-color="#549688"/><stop offset="1" stop-color="#cee0ae"/>
+    </linearGradient>
+    <linearGradient id="shade">
+      <stop stop-color="#082d2a"/><stop offset=".42" stop-color="#092f2c"/><stop offset=".7" stop-color="#0c3630" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M0 40V0H40" stroke="#c3fadd" opacity=".15" fill="none"/>
+    </pattern>
+    <path id="pine" d="M0 0l-4 14 2-1-7 12 4-1-8 12 6-2-11 14 8-2-12 15 8-2-12 14 11-2-14 16 10-1-9 9 25-2v7h6v-7l24 2-9-10 10 2-14-17 10 3-12-16 8 3-11-15 7 2-11-16 7 3-9-13 4 1-6-12 2 1z"/>
+    <g id="grove">
+      <use xlink:href="#pine" transform="translate(0 10) scale(.43)"/>
+      <use xlink:href="#pine" transform="translate(12 18) scale(.32)"/>
+      <use xlink:href="#pine" transform="translate(23 2) scale(.51)"/>
+      <use xlink:href="#pine" transform="translate(38 15) scale(.36)"/>
+      <use xlink:href="#pine" transform="translate(50 6) scale(.46)"/>
+      <use xlink:href="#pine" transform="translate(63 20) scale(.32)"/>
+      <use xlink:href="#pine" transform="translate(75 -5) scale(.57)"/>
+      <use xlink:href="#pine" transform="translate(89 4) scale(.48)"/>
+    </g>
+    <g id="focus" fill="none" stroke="#9fff9a">
+      <rect width="124" height="206" stroke-width="1.8"/>
+      <path stroke-width="4.5" d="M0 17V0h17m90 0h17v17m0 172v17h-17m-90 0H0v-17"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1200v300H0z"/>
+  <circle cx="1002" cy="119" r="85" fill="#f7df95"/>
+  <path fill="#699c87" d="m390 208 179-79 62 6 85-42 119 69 104-49 99 49 105-76 57 18v196H390z"/>
+  <path fill="#3d796b" d="m459 180 149-54 75 30 59-17 126 46 93-34 63 29 176-72v192H459z"/>
+  <path fill="#245b52" d="M400 150q192-8 302 33t203 23q112-8 295-54v148H400z"/>
+  <g fill="#245b52">
+    <use xlink:href="#grove" x="582" y="126"/><use xlink:href="#grove" x="667" y="151"/>
+    <use xlink:href="#grove" x="757" y="160"/><use xlink:href="#grove" x="848" y="164"/>
+    <use xlink:href="#grove" x="944" y="156"/><use xlink:href="#grove" x="1034" y="142"/>
+    <use xlink:href="#grove" x="1126" y="124"/>
+  </g>
+  <path fill="#103d36" d="M260 250q189-60 372-31t293 34q150 5 275-42v89H260z"/>
+  <g fill="#103d36">
+    <use xlink:href="#grove" transform="translate(605 169) scale(1.33)"/>
+    <use xlink:href="#grove" transform="translate(724 204) scale(.94)"/>
+    <use xlink:href="#grove" transform="translate(1104 182) scale(1.33)"/>
+  </g>
+  <path fill="url(#grid)" d="M0 0h1200v300H0z"/>
+  <path fill="url(#shade)" d="M0 0h1200v300H0z"/>
+  <g fill="#072f2b">
+    <use xlink:href="#pine" transform="translate(901 57) scale(1.93)"/>
+    <use xlink:href="#pine" transform="translate(1052 102) scale(1.35 1.39)"/>
+  </g>
+  <use xlink:href="#focus" x="839" y="50"/>
+  <use xlink:href="#focus" transform="translate(1006 97) scale(.742 .73)"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <path d="M57 70h36" stroke="#a2fca7" stroke-width="4"/>
+    <text x="109" y="77" font-weight="bold" font-size="19" letter-spacing="3.6" fill="#a2fca7">КОМПЬЮТЕРНОЕ ЗРЕНИЕ</text>
+    <text x="54" y="163" font-size="70" font-weight="bold" letter-spacing="-2.7" fill="#f8fff7">Детектор деревьев</text>
+    <text x="58" y="225" font-size="25" fill="#c5e7d8">Python 3.11  ·  Ultralytics YOLOv8m  ·  Open Images V7</text>
+  </g>
+</svg>

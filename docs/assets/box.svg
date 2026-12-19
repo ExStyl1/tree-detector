@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="400" viewBox="0 0 1000 400" role="img" aria-labelledby="title description">
+  <title id="title">Перевод рамки из пикселей в разметку YOLO</title>
+  <desc id="description">Кадр 1000 на 800. Рамка от 300, 100 до 700, 700. Центр 500, 400. Строка разметки 0 0.5 0.5 0.4 0.75.</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#c1e1df"/><stop offset="1" stop-color="#fff5cf"/>
+    </linearGradient>
+  </defs>
+  <path fill="#f0f5f0" d="M0 0h1000v400H0z"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#123e35">
+    <rect x="36" y="40" width="400" height="320" fill="url(#sky)"/>
+    <circle cx="359" cy="131" r="42" fill="#ffe29c"/>
+    <path d="M36 220l88-52 101 34 147-47 64 30v175H36z" fill="#9bbbb1"/>
+    <path d="M36 234l88-37 173 43 139-37v157H36z" fill="#65977e"/>
+    <path d="M36 297q88-32 188-8t212-18v89H36z" fill="#aec979"/>
+    <path d="M36 329q160-27 400-12v43H36z" fill="#819d53"/>
+    <path d="M236 81l-14 35 6-2-26 39 14-4-27 40 16-4-33 44 20-3-36 48 69-4v50h22v-50l69 4-36-48 20 3-33-44 16 4-27-40 14 4-26-39 6 2z" fill="#124a3d"/>
+    <path d="M236 81l-14 35 6-2-26 39 14-4-27 40 16-4-33 44 20-3-36 48 69-4v50h11z" fill="#0b352e"/>
+    <rect x="156" y="80" width="160" height="240" fill="none" stroke="#007444" stroke-width="3"/>
+    <path d="M36 200h280M236 40v280" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="5 5"/>
+    <circle cx="236" cy="200" r="7" fill="#ffc95c" stroke="#fff" stroke-width="3"/>
+    <path d="M156 80l-24-19H70m246 259 22 21h87" fill="none" stroke="#0b352e" stroke-width="2"/>
+    <g fill="#0b352e">
+      <circle cx="156" cy="80" r="5"/><circle cx="316" cy="320" r="5"/>
+      <rect x="43" y="45" width="112" height="30" rx="5"/>
+      <rect x="318" y="325" width="112" height="30" rx="5"/>
+    </g>
+    <g font-size="19" text-anchor="middle" fill="white">
+      <text x="99" y="67">300, 100</text><text x="374" y="347">700, 700</text>
+    </g>
+    <text x="484" y="70" font-size="32" font-weight="bold">Кадр 1000 × 800 пикселей</text>
+    <g font-size="23">
+      <text x="484" y="129">Центр X</text><text x="684" y="129">500 / 1000</text>
+      <text x="484" y="168">Центр Y</text><text x="684" y="168">400 / 800</text>
+      <text x="484" y="207">Ширина</text><text x="684" y="207">400 / 1000</text>
+      <text x="484" y="246">Высота</text><text x="684" y="246">600 / 800</text>
+      <g text-anchor="end" fill="#126144" font-weight="bold">
+        <text x="953" y="129">0.50</text><text x="953" y="168">0.50</text>
+        <text x="953" y="207">0.40</text><text x="953" y="246">0.75</text>
+      </g>
+    </g>
+    <rect x="484" y="284" width="470" height="74" rx="8" fill="#0c3830"/>
+    <text x="719" text-anchor="middle" y="331" font-family="monospace" font-size="29" fill="#e6ffef"><tspan fill="#9fff9a" font-weight="bold">0</tspan> 0.50 0.50 0.40 0.75</text>
+  </g>
+</svg>
