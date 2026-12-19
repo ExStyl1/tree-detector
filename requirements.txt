@@ -1,0 +1,3 @@
+ultralytics==8.4.250
+Pillow>=10.0,<14
+requests>=2.32,<3
