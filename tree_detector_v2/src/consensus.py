@@ -9,10 +9,15 @@ from shapely.affinity import scale
 from tiling import at_seam
 
 
-def unflip(crown, width, height):
+def unflip(crown, width, height, horizontal=True, vertical=False):
     """Mirror in the current tile, in the original pixel coordinate system."""
-    left, _, right, _ = crown.tile
-    geom = scale(crown.geom, xfact=-1, origin=((left + right) / 2, 0))
+    left, top, right, bottom = crown.tile
+    geom = scale(
+        crown.geom,
+        xfact=-1 if horizontal else 1,
+        yfact=-1 if vertical else 1,
+        origin=((left + right) / 2, (top + bottom) / 2),
+    )
     return replace(crown, geom=geom, clipped=at_seam(geom, crown.tile, width, height))
 
 

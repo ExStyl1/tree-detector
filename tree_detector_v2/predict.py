@@ -3,7 +3,7 @@
 import argparse
 from pathlib import Path
 
-from download_models import NEON, NEON21, NEON_CONF, NEON_SIZE, V8, profile
+from download_models import AERIAL, NEON, NEON21, V8, profile
 from src.common import EXTS, device, fresh, load_model
 from src.inference import Photo, infer
 from visualize import save_detections, save_result
@@ -11,28 +11,40 @@ from visualize import save_detections, save_result
 
 def options(parser, *, require_weights=True):
     parser.add_argument(
-        "--weights", type=Path, required=require_weights, default=Path("models") / NEON
+        "--weights",
+        type=Path,
+        required=require_weights,
+        default=Path("models") / AERIAL,
     )
     parser.add_argument("--device", default="auto")
     parser.add_argument(
         "--tile",
         type=int,
-        help="0 отключает тайлы, по умолчанию NEON 400, другие модели 1280",
+        help="0 отключает тайлы, по умолчанию Aerial 512, NEON 400, другие модели 1280",
     )
     parser.add_argument("--overlap", type=float, default=0.25)
     parser.add_argument(
         "--imgsz",
         type=int,
-        help=f"Размер входа. NEON {NEON_SIZE}, Trees Combined 640, другие модели 1024",
+        help="Размер входа, кратный 32. По умолчанию берётся из профиля весов.",
     )
     parser.add_argument(
-        "--conf", type=float, help=f"Порог NEON {NEON_CONF}, другие модели 0.30"
+        "--conf",
+        type=float,
+        help="Порог уверенности. Без флага применяется профиль весов.",
     )
     parser.add_argument(
         "--tta",
         action=argparse.BooleanOptionalAction,
         default=None,
         help="Четыре прохода по каждому тайлу, два масштаба и отражение. Отключить через --no-tta.",
+    )
+    parser.add_argument(
+        "--tta8",
+        dest="tta",
+        action="store_const",
+        const="eight",
+        help="Восемь проходов по тайлу, включая отражение по вертикали и поворот на 180°.",
     )
     parser.add_argument("--iou", type=float, default=0.65)
     parser.add_argument("--merge-iou", type=float, default=0.45)
@@ -45,9 +57,10 @@ def options(parser, *, require_weights=True):
 def inference_args(a):
     neon = a.weights.name in (NEON, NEON21)
     size, conf, tta = profile(a.weights.name)
+    tile = 512 if a.weights.name == AERIAL else (400 if neon else 1280)
     return {
         "device": device(a.device),
-        "tile": a.tile if a.tile is not None else (400 if neon else 1280),
+        "tile": a.tile if a.tile is not None else tile,
         "overlap": a.overlap,
         "imgsz": a.imgsz if a.imgsz is not None else size,
         "conf": a.conf if a.conf is not None else conf,
@@ -88,7 +101,7 @@ if __name__ == "__main__":
     a = p.parse_args()
     task = "detect" if a.detect else "segment"
     if a.weights is None:
-        a.weights = Path("models") / (V8 if a.detect else NEON)
+        a.weights = Path("models") / (V8 if a.detect else AERIAL)
     files = (
         sorted(
             f for f in a.source.iterdir() if f.is_file() and f.suffix.lower() in EXTS
@@ -99,7 +112,7 @@ if __name__ == "__main__":
     if not files or not files[0].is_file():
         p.error("Нет изображений")
     if not a.weights.is_file():
-        preset = "v8" if a.detect else "neon"
+        preset = "v8" if a.detect else "aerial"
         p.error(
             f"Сначала выполните python download_models.py --preset {preset} или укажите --weights."
         )

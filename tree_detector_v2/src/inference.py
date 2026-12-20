@@ -120,6 +120,15 @@ def model_instances(result, tile, w, h, task, min_area):
         yield Crown(geom, float(score), tile, at_seam(geom, tile, w, h))
 
 
+def view_modes(tta):
+    modes = [None]
+    if tta:
+        modes.append(Image.Transpose.FLIP_LEFT_RIGHT)
+    if tta == "eight":
+        modes.extend([Image.Transpose.FLIP_TOP_BOTTOM, Image.Transpose.ROTATE_180])
+    return modes
+
+
 def infer(
     photo,
     model,
@@ -157,11 +166,9 @@ def infer(
         sizes = (imgsz, max(imgsz + 32, 32 * round(imgsz / 24))) if tta else (imgsz,)
         views = []
         for size in sizes:
-            for flip in (False, True) if tta else (False,):
+            for flip in view_modes(tta):
                 result = model.predict(
-                    source=crop.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
-                    if flip
-                    else crop,
+                    source=crop.transpose(flip) if flip is not None else crop,
                     conf=floor,
                     classes=[cls],
                     imgsz=size,
@@ -176,8 +183,17 @@ def infer(
                 found = list(
                     model_instances(result, rect, photo.w, photo.h, task, min_area)
                 )
-                if flip:
-                    found = [unflip(c, photo.w, photo.h) for c in found]
+                if flip is not None:
+                    found = [
+                        unflip(
+                            c,
+                            photo.w,
+                            photo.h,
+                            horizontal=flip != Image.Transpose.FLIP_TOP_BOTTOM,
+                            vertical=flip != Image.Transpose.FLIP_LEFT_RIGHT,
+                        )
+                        for c in found
+                    ]
                 if tta:
                     found = deduplicate(found, merge_iou)
                 views.append(found)

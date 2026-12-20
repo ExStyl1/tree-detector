@@ -1,32 +1,38 @@
 # Tree Detector
 
-**Готовые веса для аэрофотоснимков**　·　[Скачать AI 2.2](https://github.com/ExStyl1/tree-detector/releases/tag/v2.2.0)　·　[Результаты и ограничения](tree_detector_v2/docs/models.md)　·　[Дообучение](tree_detector_v2/README.md#5-обучение)
+**Кроны деревьев · вид сверху**　·　[Скачать AI 2.3](https://github.com/ExStyl1/tree-detector/releases/tag/v2.3.0)　·　[Результаты и ограничения](tree_detector_v2/docs/aerial.md)　·　[Дообучение](tree_detector_v2/README.md#5-обучение)
 
 | Задача | Модель | Что скачать |
 |:--|:--|:--|
-| Контуры отдельных крон, счёт, маски PNG и GeoJSON | **[YOLO26m-seg · NEON](tree_detector_v2/README.md)** | [Сегментатор](https://github.com/ExStyl1/tree-detector/releases/download/v2.2.0/yolo26m-seg-neon-v2.pt) |
+| Контуры отдельных крон, счёт, маски PNG и GeoJSON | **[YOLO26m-seg · Aerial](tree_detector_v2/README.md)** | [Сегментатор](https://github.com/ExStyl1/tree-detector/releases/download/v2.3.0/yolo26m-seg-aerial-v23.pt) |
 | Рамки деревьев на аэроснимках | **[YOLOv8m · Trees Combined v1](https://github.com/ExStyl1/tree-detector/releases/tag/trees-combined-v1)** | [best](https://github.com/ExStyl1/tree-detector/releases/download/trees-combined-v1/trees-combined-v1-best.pt) · [last](https://github.com/ExStyl1/tree-detector/releases/download/trees-combined-v1/trees-combined-v1-last.pt) |
 | Деревья на обычных фотографиях | [YOLOv8m · Open Images V7](#быстрый-старт) | Автозагрузка при первом запуске `main.py` |
 
 ## Аэроснимки за несколько команд
 
-В [инструкции AI 2.2](tree_detector_v2/README.md) есть установка для Windows с CUDA и macOS. Из папки `tree_detector_v2` в окружении с зависимостями выполните
+В [инструкции AI 2.3](tree_detector_v2/README.md) есть установка для Windows с CUDA и macOS. Из папки `tree_detector_v2` в окружении с зависимостями выполните
 
 ```bash
-python download_models.py --preset neon
+python download_models.py --preset aerial
 python predict.py --source "D:/aerial/photos"
 python -m streamlit run app.py --server.address 127.0.0.1
 ```
 
-Замените путь на свой снимок или папку. Для проверки без своих фотографий выполните `python neon_eval.py --download --split val`. Скрипт загрузит восемь небольших TIFF, проверит контрольные суммы и посчитает метрики.
+Для анализа нужен вертикальный снимок с дрона, самолёта или ортофотоплан. Замените путь на свой файл или папку. Чтобы сначала проверить модель на 32 готовых снимках, выполните `python aerial_eval.py --download`.
+
+| Аэроснимок | Пронумерованные кроны |
+|:---:|:---:|
+| ![Галле сверху](tree_detector_v2/docs/aerial23/halle.jpg) | ![Маски отдельных деревьев](tree_detector_v2/docs/aerial23/halle-result.jpg) |
+
+*DeepTrees Halle, T. Khan, © GeoBasis-DE/LVermGeo ST 2022. [Источник](https://doi.org/10.5281/zenodo.19695972) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Пример преобразован в RGB и JPEG, справа наложены предсказания.*
 
 > [!NOTE]
-> На 16 контрольных кадрах модель нашла 582 из 935 деревьев (полнота 62,2%). Доля подтверждённых предсказаний составила 56,8%. В [строгом режиме](tree_detector_v2/README.md#как-сократить-ложные-срабатывания) подтвердились 95,8% предсказаний, при этом найдено только 19,6% деревьев. [Как проверяли маски и счёт →](tree_detector_v2/docs/models.md)
+> На 32 снимках сверху найдено **712 из 1 240** размеченных деревьев. Точность **68,5%**, полнота **57,4%**. Цель в 90% по обоим показателям не достигнута. С параметрами `--conf 0.15 --tta` модель нашла 759 деревьев при точности 64,4% и полноте 61,2%. [Сравнение с версией 2.2, источники данных и ограничения →](tree_detector_v2/docs/aerial.md)
 
 <details>
 <summary><b>Запустить дообученную YOLOv8m на аэроснимке</b></summary>
 
-Из папки `tree_detector_v2` с зависимостями AI 2.2 выполните
+Из папки `tree_detector_v2` с зависимостями AI 2.3 выполните
 
 ```bash
 python download_models.py --preset v8

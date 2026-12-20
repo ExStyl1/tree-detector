@@ -187,6 +187,7 @@ def main():
     p.add_argument("--conf", type=float)
     p.add_argument("--imgsz", type=int)
     p.add_argument("--tta", action=argparse.BooleanOptionalAction, default=None)
+    p.add_argument("--tta8", dest="tta", action="store_const", const="eight")
     p.add_argument("--device", default="cpu")
     p.add_argument("--output", type=Path, default=Path("runs"))
     args = p.parse_args()

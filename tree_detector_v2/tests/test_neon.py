@@ -9,7 +9,7 @@ import pytest
 
 import neon_eval
 import predict
-from download_models import NEON, NEON_SIZE
+from download_models import AERIAL_SIZE, NEON, NEON_SIZE
 from src.common import read_json
 
 
@@ -64,7 +64,8 @@ def test_range_download_checks_digest_and_reuses_local_files(tmp_path, monkeypat
 @pytest.mark.parametrize(
     "args,tile,imgsz",
     [
-        ([], 400, NEON_SIZE),
+        ([], 512, AERIAL_SIZE),
+        (["--weights", NEON], 400, NEON_SIZE),
         (["--weights", "custom.pt"], 1280, 1024),
         (["--weights", NEON, "--tile", "0", "--imgsz", "512"], 0, 512),
     ],

@@ -4,12 +4,17 @@
 
 | Модель | Результат | Назначение |
 |---|---|---|
+| [**YOLO26m-seg Aerial 2.3**](https://github.com/ExStyl1/tree-detector/releases/download/v2.3.0/yolo26m-seg-aerial-v23.pt) | Отдельные кроны на снимках сверху | [Результаты на лесных и городских участках](aerial.md) |
 | [**YOLO26m-seg NEON 2.2**](https://github.com/ExStyl1/tree-detector/releases/download/v2.2.0/yolo26m-seg-neon-v2.pt) | Контур, маска, площадь, рамка, счёт | Дообученные веса для аэроснимков |
 | [**YOLO26m-seg NEON 2.1**](https://github.com/ExStyl1/tree-detector/releases/download/v2.1.0/yolo26m-seg-neon.pt) | Контур, маска, площадь, рамка, счёт | Пилотная сегментация отдельных крон |
 | [**Trees Combined best**](https://github.com/ExStyl1/tree-detector/releases/download/trees-combined-v1/trees-combined-v1-best.pt) | Рамка, уверенность, счёт | YOLOv8m, выбранная по Box mAP50–95 |
 | [**Trees Combined last**](https://github.com/ExStyl1/tree-detector/releases/download/trees-combined-v1/trees-combined-v1-last.pt) | Рамка, уверенность, счёт | Альтернативная YOLOv8m с более высокой полнотой на исходной валидации |
 
-Все четыре файла содержат один класс `0: tree`. Загрузчик [download_models.py](../download_models.py) проверяет SHA-256. Веса подходят для нового цикла дообучения. Состояние оптимизатора для продолжения прерванной тренировки в релиз не входит.
+Все пять файлов содержат один класс `0: tree`. Загрузчик [download_models.py](../download_models.py) проверяет SHA-256. Веса подходят для нового цикла дообучения. Состояние оптимизатора для продолжения прерванной тренировки в релиз не входит.
+
+## YOLO26m-seg Aerial 2.3
+
+На 32 снимках сверху найдено **712 из 1 240** размеченных деревьев. Точность **68,5%**, полнота **57,4%**. Цель в 90% по обоим показателям не достигнута. [Проверка, данные и дообучение](aerial.md). Для анализа снимка сверху выполните `python download_models.py --preset aerial`, затем `python predict.py --source photo.tif`.
 
 ## YOLO26m-seg NEON 2.2
 

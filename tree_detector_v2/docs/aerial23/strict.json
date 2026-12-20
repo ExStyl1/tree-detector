@@ -1,0 +1,327 @@
+{
+  "split": "test",
+  "weights_sha256": "701bb0865944942fa793e0d523f32ad04aacb58088d80d8afa23a24e07299ad1",
+  "manifest_sha256": "09aacb033f12e453db3766ac8b7143e193d612585a32b5afd1fc52552bbd063a",
+  "settings": {
+    "tile": 0,
+    "imgsz": 384,
+    "tta": true,
+    "device": "cpu",
+    "conf": 0.48,
+    "floor": 0.001,
+    "match_iou": 0.5,
+    "target": 0.9
+  },
+  "combined_box": {
+    "precision": 0.9169054441260746,
+    "recall": 0.25806451612903225,
+    "mAP50": 0.6385313547959358,
+    "mAP50_95": 0.2771665925918486,
+    "matched": 320,
+    "gt": 1240,
+    "predictions": 349,
+    "mean_IoU_matched": 0.7727454745242154,
+    "mean_Dice_matched": 0.8679025024209638,
+    "IoU_per_GT": 0.19941818697399108,
+    "Dice_per_GT": 0.22397483933444226,
+    "adjacent_pairs": 1233,
+    "separated_pairs": 75,
+    "separated_fraction": 0.06082725060827251,
+    "missed": 920,
+    "unmatched": 29,
+    "f1": 0.4027690371302706,
+    "meets_target": false,
+    "mae": 27.84375
+  },
+  "by_source": {
+    "NEON": {
+      "precision": 0.9427083333333334,
+      "recall": 0.19358288770053475,
+      "mAP50": 0.6105903324029192,
+      "mAP50_95": 0.22917712968364726,
+      "matched": 181,
+      "gt": 935,
+      "predictions": 192,
+      "mean_IoU_matched": 0.7377751320176189,
+      "mean_Dice_matched": 0.8451828750917137,
+      "IoU_per_GT": 0.14282064052961393,
+      "Dice_per_GT": 0.1636129415952943,
+      "adjacent_pairs": 1104,
+      "separated_pairs": 50,
+      "separated_fraction": 0.04528985507246377,
+      "missed": 754,
+      "unmatched": 11,
+      "f1": 0.321206743566992,
+      "meets_target": false,
+      "mae": 46.4375
+    },
+    "halle": {
+      "precision": 0.8853503184713376,
+      "recall": 0.4557377049180328,
+      "mAP50": 0.7346975152090747,
+      "mAP50_95": 0.41213298792165676,
+      "matched": 139,
+      "gt": 305,
+      "predictions": 157,
+      "mean_IoU_matched": 0.818282395342157,
+      "mean_Dice_matched": 0.8974870531158873,
+      "IoU_per_GT": 0.37292214082806496,
+      "Dice_per_GT": 0.40901868978068306,
+      "adjacent_pairs": 129,
+      "separated_pairs": 25,
+      "separated_fraction": 0.1937984496124031,
+      "missed": 166,
+      "unmatched": 18,
+      "f1": 0.6017316017316018,
+      "meets_target": false,
+      "mae": 9.25
+    }
+  },
+  "halle_mask": {
+    "precision": 0.8471337579617835,
+    "recall": 0.4360655737704918,
+    "mAP50": 0.6771010804150874,
+    "mAP50_95": 0.3496418202762138,
+    "matched": 133,
+    "gt": 305,
+    "predictions": 157,
+    "mean_IoU_matched": 0.7902322629744881,
+    "mean_Dice_matched": 0.8806810103696582,
+    "IoU_per_GT": 0.3445930851659243,
+    "Dice_per_GT": 0.3840346700956215,
+    "adjacent_pairs": 93,
+    "separated_pairs": 15,
+    "separated_fraction": 0.16129032258064516,
+    "missed": 172,
+    "unmatched": 24,
+    "f1": 0.5757575757575758,
+    "meets_target": false,
+    "mae": 9.25
+  },
+  "images": [
+    {
+      "id": "NEON_CLBJ_040_2018",
+      "dataset": "NEON",
+      "gt": 52,
+      "predictions": 11,
+      "matched": 10
+    },
+    {
+      "id": "NEON_CLBJ_042_2018",
+      "dataset": "NEON",
+      "gt": 64,
+      "predictions": 8,
+      "matched": 7
+    },
+    {
+      "id": "NEON_SCBI_046_2019",
+      "dataset": "NEON",
+      "gt": 41,
+      "predictions": 3,
+      "matched": 3
+    },
+    {
+      "id": "NEON_SCBI_047_2019",
+      "dataset": "NEON",
+      "gt": 32,
+      "predictions": 7,
+      "matched": 7
+    },
+    {
+      "id": "NEON_SOAP_031_2019",
+      "dataset": "NEON",
+      "gt": 59,
+      "predictions": 11,
+      "matched": 10
+    },
+    {
+      "id": "NEON_SOAP_056_2019",
+      "dataset": "NEON",
+      "gt": 55,
+      "predictions": 4,
+      "matched": 2
+    },
+    {
+      "id": "NEON_TALL_017_2019",
+      "dataset": "NEON",
+      "gt": 31,
+      "predictions": 7,
+      "matched": 6
+    },
+    {
+      "id": "NEON_ABBY_063_2019",
+      "dataset": "NEON",
+      "gt": 57,
+      "predictions": 11,
+      "matched": 11
+    },
+    {
+      "id": "NEON_ABBY_076_2019",
+      "dataset": "NEON",
+      "gt": 103,
+      "predictions": 32,
+      "matched": 31
+    },
+    {
+      "id": "NEON_BONA_005_2019",
+      "dataset": "NEON",
+      "gt": 59,
+      "predictions": 8,
+      "matched": 8
+    },
+    {
+      "id": "NEON_BONA_012_2019",
+      "dataset": "NEON",
+      "gt": 82,
+      "predictions": 27,
+      "matched": 24
+    },
+    {
+      "id": "NEON_BONA_014_2019",
+      "dataset": "NEON",
+      "gt": 63,
+      "predictions": 24,
+      "matched": 23
+    },
+    {
+      "id": "NEON_BONA_018_2019",
+      "dataset": "NEON",
+      "gt": 51,
+      "predictions": 11,
+      "matched": 11
+    },
+    {
+      "id": "NEON_UNDE_001_2017",
+      "dataset": "NEON",
+      "gt": 66,
+      "predictions": 8,
+      "matched": 8
+    },
+    {
+      "id": "NEON_UNDE_006_2017",
+      "dataset": "NEON",
+      "gt": 52,
+      "predictions": 4,
+      "matched": 4
+    },
+    {
+      "id": "NEON_UNDE_065_2017",
+      "dataset": "NEON",
+      "gt": 68,
+      "predictions": 16,
+      "matched": 16
+    },
+    {
+      "id": "tile_18_13",
+      "dataset": "halle",
+      "gt": 14,
+      "predictions": 9,
+      "matched": 9
+    },
+    {
+      "id": "tile_18_14",
+      "dataset": "halle",
+      "gt": 12,
+      "predictions": 2,
+      "matched": 1
+    },
+    {
+      "id": "tile_18_15",
+      "dataset": "halle",
+      "gt": 11,
+      "predictions": 3,
+      "matched": 3
+    },
+    {
+      "id": "tile_18_16",
+      "dataset": "halle",
+      "gt": 22,
+      "predictions": 18,
+      "matched": 13
+    },
+    {
+      "id": "tile_18_19",
+      "dataset": "halle",
+      "gt": 12,
+      "predictions": 11,
+      "matched": 9
+    },
+    {
+      "id": "tile_18_2",
+      "dataset": "halle",
+      "gt": 13,
+      "predictions": 7,
+      "matched": 6
+    },
+    {
+      "id": "tile_18_7",
+      "dataset": "halle",
+      "gt": 13,
+      "predictions": 8,
+      "matched": 8
+    },
+    {
+      "id": "tile_18_8",
+      "dataset": "halle",
+      "gt": 8,
+      "predictions": 5,
+      "matched": 5
+    },
+    {
+      "id": "tile_19_0",
+      "dataset": "halle",
+      "gt": 15,
+      "predictions": 4,
+      "matched": 2
+    },
+    {
+      "id": "tile_19_1",
+      "dataset": "halle",
+      "gt": 11,
+      "predictions": 6,
+      "matched": 5
+    },
+    {
+      "id": "tile_19_2",
+      "dataset": "halle",
+      "gt": 32,
+      "predictions": 16,
+      "matched": 15
+    },
+    {
+      "id": "tile_19_3",
+      "dataset": "halle",
+      "gt": 23,
+      "predictions": 13,
+      "matched": 12
+    },
+    {
+      "id": "tile_19_5",
+      "dataset": "halle",
+      "gt": 29,
+      "predictions": 17,
+      "matched": 16
+    },
+    {
+      "id": "tile_19_7",
+      "dataset": "halle",
+      "gt": 40,
+      "predictions": 21,
+      "matched": 19
+    },
+    {
+      "id": "tile_19_8",
+      "dataset": "halle",
+      "gt": 30,
+      "predictions": 12,
+      "matched": 12
+    },
+    {
+      "id": "tile_19_9",
+      "dataset": "halle",
+      "gt": 20,
+      "predictions": 5,
+      "matched": 4
+    }
+  ]
+}

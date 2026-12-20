@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 import requests
 import streamlit as st
 
-from download_models import NEON, NEON21, download, profile
+from download_models import AERIAL, AERIAL_STRICT, NEON, NEON21, download, profile
 from predict import run_one
 from src.common import EXTS, device, fresh, load_model, read_json
 
@@ -30,30 +30,36 @@ def archive(folder):
 
 
 def main():
-    st.caption("TREE DETECTOR AI   /   2.2")
-    st.title("Кроны деревьев")
+    st.caption("TREE DETECTOR AI   /   2.3")
+    st.title("Кроны деревьев · вид сверху")
+    st.caption(
+        "Загрузите вертикальный аэроснимок или ортофотоплан. Модель ищет отдельные кроны лесных и городских деревьев."
+    )
     with st.sidebar:
         st.header("Параметры")
         own = Path("models/best.pt")
-        release = Path("models") / NEON
+        release = Path("models") / AERIAL
         model_path = st.text_input(
             "Сегментационные веса", value=str(own if own.is_file() else release)
         )
         name = Path(model_path.strip('"')).name
+        aerial = name == AERIAL
         neon = name in (NEON, NEON21)
         size, cutoff, multi = profile(name)
-        if neon:
+        if neon or aerial:
             st.caption(
-                f"YOLO26m-seg · NEON {'2.2' if name == NEON else '2.1'}. Проверьте результат на своих снимках."
+                "YOLO26m-seg · Aerial 2.3"
+                if aerial
+                else f"YOLO26m-seg · NEON {'2.2' if name == NEON else '2.1'}. Проверьте результат на своих снимках."
             )
             if (
                 Path(model_path.strip('"')) == release
                 and not release.exists()
-                and st.button("Скачать веса NEON с GitHub")
+                and st.button("Скачать веса Aerial с GitHub")
             ):
                 try:
                     with st.spinner("Загрузка и проверка SHA-256"):
-                        download(release.parent, "neon")
+                        download(release.parent, "aerial")
                     st.rerun()
                 except (OSError, ValueError, requests.RequestException) as exc:
                     st.error(f"Не удалось получить веса. {exc}")
@@ -62,26 +68,35 @@ def main():
                 "Нужен обученный класс tree. Для весов YOLOv8 Detect используйте predict.py --detect."
             )
         backend = st.selectbox("Устройство", ["auto", "0", "cpu", "mps"])
-        strict = name == NEON and st.toggle(
+        strict = name in (NEON, AERIAL) and st.toggle(
             "Строгий отбор",
             help="Выводить только уверенные предсказания. Пропусков будет больше.",
         )
         if strict:
-            conf, tta = 0.52, True
+            conf, tta = (AERIAL_STRICT, multi) if aerial else (0.52, True)
             st.caption(
-                "Порог 0,52 · четыре прохода. На 16 контрольных снимках подтвердились 183 из 191 предсказания. Найдено 19,6% размеченных деревьев."
+                f"Порог {conf:.2f}. Меньше ложных находок, больше пропусков. Для инвентаризации проверьте пропущенные деревья."
+                if aerial
+                else "Порог 0,52 · четыре прохода. На 16 контрольных снимках подтвердились 183 из 191 предсказания. Найдено 19,6% размеченных деревьев."
             )
         else:
             conf = st.slider("Уверенность", 0.01, 1.0, cutoff, 0.01)
-            tta = st.checkbox(
-                "Два масштаба и отражение",
-                value=multi,
-                help="Четыре прохода по каждому тайлу. Снимите флажок для ускорения.",
+            modes = {
+                False: "Один проход",
+                True: "Четыре прохода",
+                "eight": "Восемь проходов",
+            }
+            selected = st.selectbox(
+                "Обработка каждого тайла",
+                list(modes.values()),
+                index=list(modes).index(multi),
+                help="Повторная обработка в двух масштабах и разных ориентациях увеличивает время анализа.",
             )
+            tta = next(key for key, label in modes.items() if label == selected)
         tile = st.selectbox(
             "Сторона тайла, пикс.",
             [400, 512, 768, 1024, 1280, 1536, 2048, 0],
-            index=0 if neon else 4,
+            index=1 if aerial else (0 if neon else 4),
             help="0 означает обработку целого кадра. Для ортофотопланов оставьте тайлы.",
         )
         overlap = st.slider("Перекрытие тайлов", 0.05, 0.65, 0.25, 0.05)
@@ -101,7 +116,7 @@ def main():
             channel = st.text_input("Каналы TIFF в порядке RGB", "1 2 3")
         if tta:
             st.caption(
-                "Уверенность учитывает согласие четырёх проходов. Для подсчёта проверьте ложные срабатывания и пропуски."
+                "Уверенность учитывает согласие нескольких проходов. Для подсчёта проверьте ложные срабатывания и пропуски."
             )
     mode = st.radio(
         "Источник",
@@ -129,7 +144,7 @@ def main():
         identity = (str(path.resolve()), path.stat().st_mtime_ns)
     checkpoint = Path(model_path.strip('"'))
     if not checkpoint.is_file() or checkpoint.suffix.lower() != ".pt":
-        st.warning("Скачайте модель NEON или укажите путь к своим весам сегментации.")
+        st.warning("Скачайте модель Aerial или укажите путь к своим весам сегментации.")
         return
     key = (
         identity,

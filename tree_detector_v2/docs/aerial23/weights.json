@@ -1,0 +1,27 @@
+{
+  "sha256": "701bb0865944942fa793e0d523f32ad04aacb58088d80d8afa23a24e07299ad1",
+  "size": 54491061,
+  "epoch": 5,
+  "metrics": {
+    "metrics/precision(B)": 0.61797,
+    "metrics/recall(B)": 0.52277,
+    "metrics/mAP50(B)": 0.59033,
+    "metrics/mAP50-95(B)": 0.31291,
+    "metrics/precision(M)": 0.65724,
+    "metrics/recall(M)": 0.51287,
+    "metrics/mAP50(M)": 0.59446,
+    "metrics/mAP50-95(M)": 0.27943,
+    "val/box_loss": 1.80488,
+    "val/seg_loss": 2.40168,
+    "val/cls_loss": 1.51463,
+    "val/l1_loss": 0.01003,
+    "val/sem_loss": 0.0,
+    "fitness": 0.59234
+  },
+  "checks": [
+    24,
+    20,
+    2
+  ],
+  "tensors": 904
+}
