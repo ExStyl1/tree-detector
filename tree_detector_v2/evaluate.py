@@ -178,14 +178,14 @@ def main():
     )
     p.add_argument("--floor", type=float, default=0.001)
     a = p.parse_args()
-    if a.gap < 0 or not 0 <= a.floor <= a.conf:
+    settings = inference_args(a)
+    if a.gap < 0 or not 0 <= a.floor <= settings["conf"]:
         p.error("Нужны gap >= 0 и 0 <= floor <= conf")
     rows = [r for r in verified(a.data) if r["split"] == a.split]
     if a.baseline and any(r["v8_seen"] != "no" for r in rows):
         p.error(
             "Сначала подтвердите независимость выборки от v8. Для каждой строки сравнения нужен v8_seen=no."
         )
-    settings = inference_args(a)
     out = fresh(a.output, "evaluation")
     report = {
         "split": a.split,

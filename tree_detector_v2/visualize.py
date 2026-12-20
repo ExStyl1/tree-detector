@@ -114,3 +114,61 @@ def save_result(folder, photo, items, source, options):
             "settings": options,
         },
     )
+
+
+def save_detections(folder, photo, items, source, options):
+    """Export Detect boxes only. The TIFF input never becomes a JPEG-in-TIFF output."""
+    from PIL import ImageFont
+
+    folder.mkdir(parents=True, exist_ok=False)
+    original = photo.preview()
+    marked = original.copy()
+    draw = ImageDraw.Draw(marked)
+    sx, sy = marked.width / photo.w, marked.height / photo.h
+    size = max(10, min(23, marked.width // 65))
+    for face in [
+        "DejaVuSans-Bold.ttf",
+        "arialbd.ttf",
+        "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+    ]:
+        try:
+            font = ImageFont.truetype(face, size)
+            prefix = "Дерево "
+            break
+        except OSError:
+            continue
+    else:
+        font = ImageFont.load_default(size=size)
+        prefix = "Tree "
+    trees = []
+    for i, c in enumerate(items, 1):
+        x, y, r, b = c.geom.bounds
+        bounds = [math.floor(x), math.floor(y), math.ceil(r), math.ceil(b)]
+        trees.append({"id": i, "bbox": bounds, "confidence": c.score})
+        draw.rectangle((x * sx, y * sy, r * sx, b * sy), outline="#29ed6b", width=2)
+    for c in reversed(items):
+        x, y, r, b = c.geom.bounds
+        text = f"{prefix}{c.score:.0%}"
+        if (r - x) * sx < draw.textlength(text, font=font):
+            text = f"{c.score:.0%}"
+        w = draw.textlength(text, font=font) + 5
+        if (r - x) * sx < w and (b - y) * sy < size * 2:
+            continue
+        left = max(0, min(marked.width - w, x * sx))
+        top = max(0, y * sy - size - 5)
+        draw.rectangle((left, top, left + w, top + size + 4), fill="#006735")
+        draw.text((left + 2, top + 2), text, fill="white", font=font, anchor="lt")
+    original.save(folder / "original.jpg", quality=94)
+    marked.save(folder / "result.jpg", quality=94)
+    write_json(
+        folder / "results.json",
+        {
+            "image": source.name,
+            "task": "detect",
+            "width": photo.w,
+            "height": photo.h,
+            "tree_count": len(trees),
+            "trees": trees,
+            "settings": options,
+        },
+    )

@@ -5,8 +5,10 @@ import zipfile
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+import requests
 import streamlit as st
 
+from download_models import NEON, NEON_CONF, NEON_SIZE, download
 from predict import run_one
 from src.common import EXTS, device, fresh, load_model, read_json
 
@@ -28,26 +30,49 @@ def archive(folder):
 
 
 def main():
-    st.caption("TREE DETECTOR AI   /   2.0")
+    st.caption("TREE DETECTOR AI   /   2.1")
     st.title("Кроны деревьев")
     with st.sidebar:
         st.header("Параметры")
-        model_path = st.text_input("Сегментационные веса", value="models/best.pt")
-        st.caption(
-            "Нужен обученный класс tree. Веса COCO подходят только для старта обучения."
+        own = Path("models/best.pt")
+        release = Path("models") / NEON
+        model_path = st.text_input(
+            "Сегментационные веса", value=str(own if own.is_file() else release)
         )
+        neon = Path(model_path.strip('"')).name == NEON
+        if neon:
+            st.caption(
+                "YOLO26m-seg · пробная модель NEON. Проверьте результат на своих снимках."
+            )
+            if (
+                Path(model_path.strip('"')) == release
+                and not release.exists()
+                and st.button("Скачать веса NEON с GitHub")
+            ):
+                try:
+                    with st.spinner("Загрузка и проверка SHA-256"):
+                        download(release.parent, "neon")
+                    st.rerun()
+                except (OSError, ValueError, requests.RequestException) as exc:
+                    st.error(f"Не удалось получить веса. {exc}")
+        else:
+            st.caption(
+                "Нужен обученный класс tree. Для весов YOLOv8 Detect используйте predict.py --detect."
+            )
         backend = st.selectbox("Устройство", ["auto", "0", "cpu", "mps"])
-        conf = st.slider("Уверенность", 0.01, 1.0, 0.30, 0.01)
+        conf = st.slider("Уверенность", 0.01, 1.0, NEON_CONF if neon else 0.30, 0.01)
         tile = st.selectbox(
             "Сторона тайла, пикс.",
-            [768, 1024, 1280, 1536, 2048, 0],
-            index=2,
+            [400, 512, 768, 1024, 1280, 1536, 2048, 0],
+            index=0 if neon else 4,
             help="0 означает обработку целого кадра. Для ортофотопланов оставьте тайлы.",
         )
         overlap = st.slider("Перекрытие тайлов", 0.05, 0.65, 0.25, 0.05)
         with st.expander("Тонкая настройка"):
             imgsz = st.select_slider(
-                "Вход модели", [320, 640, 768, 960, 1024, 1280], value=1024
+                "Вход модели",
+                [320, 384, 512, 640, 768, 960, 1024, 1280],
+                value=NEON_SIZE if neon else 1024,
             )
             iou = st.slider("IoU рамок в тайле", 0.1, 1.0, 0.65, 0.05)
             merge = st.slider("IoU объединения масок", 0.1, 1.0, 0.45, 0.05)
@@ -79,7 +104,7 @@ def main():
         identity = (str(path.resolve()), path.stat().st_mtime_ns)
     checkpoint = Path(model_path.strip('"'))
     if not checkpoint.is_file() or checkpoint.suffix.lower() != ".pt":
-        st.warning("Укажите путь к своему best.pt в боковой панели.")
+        st.warning("Скачайте модель NEON или укажите путь к своим весам сегментации.")
         return
     key = (
         identity,

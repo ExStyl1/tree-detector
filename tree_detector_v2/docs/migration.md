@@ -1,8 +1,11 @@
-[← Tree Detector AI 2.0](../README.md)　/　[Утилита миграции](../migrate_v8.py)　/　[Проверки](verification.md)
+[← Tree Detector AI 2.1](../README.md)　/　[Утилита миграции](../migrate_v8.py)　/　[Проверки](verification.md)
 
 # Переход с дообученной YOLOv8m на YOLO26m-seg
 
 **Windows · PowerShell · Python 3.11 · NVIDIA CUDA**
+
+> [!TIP]
+> Для готовой сегментации скачайте [YOLO26m-seg NEON](models.md). Если исходный детектор потерялся, в [релизе Trees Combined v1](https://github.com/ExStyl1/tree-detector/releases/tag/trees-combined-v1) доступны проверенные копии обеих эпох. Их можно использовать для подсказок и проверки. Для собственного обучения потребуются изображения и разметка.
 
 Сохраните старый `best.pt`. Он пригодится дважды — для поиска пропущенных деревьев в обучающей разметке и для сравнения обеих моделей на одних и тех же снимках.
 
@@ -21,7 +24,7 @@
 Выберите **один способ**. Если в корне уже есть `tree_detector_v2` с локальными изменениями, сохраните её отдельно и распакуйте релиз в свободную папку.
 
 - **Git.** Из корня старой копии проверьте `git status --short --branch`. На чистой ветке `main` выполните `git pull --ff-only origin main`. При конфликте или расхождении истории используйте архив и сохраните свои изменения.
-- **ZIP.** Скачайте [Tree-Detector-AI-2.0.zip](https://github.com/ExStyl1/tree-detector/releases/download/v2.0.0/Tree-Detector-AI-2.0.zip) и извлеките из него папку `tree_detector_v2` рядом со старым `main.py`.
+- **ZIP.** Скачайте [Tree-Detector-AI-2.1.zip](https://github.com/ExStyl1/tree-detector/releases/download/v2.1.0/Tree-Detector-AI-2.1.zip) и извлеките из него папку `tree_detector_v2` рядом со старым `main.py`.
 
 Откройте PowerShell в папке с `main.py`. Сначала проверьте старое окружение, источник и список весов. Этот этап ничего не обучает.
 
@@ -51,6 +54,13 @@ $v8 = (Resolve-Path '..\runs\trees\weights\best.pt' -ErrorAction Stop).Path
 $src = (Resolve-Path '..\dataset_combined' -ErrorAction Stop).Path
 & $py audit.py --weights $v8 models\sam2.1_t.pt models\yolo26m-seg.pt
 Import-Csv datasets\split.csv | Group-Object source,split,v8_seen | Select-Object Name,Count
+```
+
+Если локальной копии старых весов нет, пропустите команду Resolve-Path для старой модели и после установки среды v2 загрузите её из GitHub. В переменной `$v8` будет путь к эпохе 13, которую выбрал исходный тренер.
+
+```powershell
+& $py download_models.py --preset migration
+$v8 = (Resolve-Path '.\models\trees-combined-v1-best.pt' -ErrorAction Stop).Path
 ```
 
 Сохраните одну территорию целиком для независимого `test`. Метка `v8_seen=no` означает, что эта территория прежде не участвовала в обучении и настройке YOLOv8. Если все территории уже использовались, добавьте новые снимки для сравнения. Указывать `no` по догадке нельзя.

@@ -26,8 +26,10 @@ def run(a):
     if yaml.safe_load((data / "data.yaml").read_text("utf-8")) != expected:
         raise ValueError("Проверьте неизменность data.yaml из prepare_dataset.py")
     backend = device(a.device)
-    if not isinstance(backend, int) and not a.allow_cpu:
+    if backend == "cpu" and not a.allow_cpu:
         raise ValueError("Нет CUDA. Укажите --allow-cpu для локальной проверки.")
+    if backend == "mps" and not torch.backends.mps.is_available():
+        raise RuntimeError("Apple MPS недоступен")
     use_amp = (
         isinstance(backend, int)
         and torch.cuda.get_device_capability(backend)[0] >= 7

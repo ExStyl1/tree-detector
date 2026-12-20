@@ -3,18 +3,31 @@
 import argparse
 from pathlib import Path
 
+from download_models import LAST, NEON, NEON_CONF, NEON_SIZE, V8
 from src.common import EXTS, device, fresh, load_model
 from src.inference import Photo, infer
-from visualize import save_result
+from visualize import save_detections, save_result
 
 
-def options(parser):
-    parser.add_argument("--weights", type=Path, required=True)
+def options(parser, *, require_weights=True):
+    parser.add_argument(
+        "--weights", type=Path, required=require_weights, default=Path("models") / NEON
+    )
     parser.add_argument("--device", default="auto")
-    parser.add_argument("--tile", type=int, default=1280, help="0 отключает тайлы")
+    parser.add_argument(
+        "--tile",
+        type=int,
+        help="0 отключает тайлы, по умолчанию NEON 400, другие модели 1280",
+    )
     parser.add_argument("--overlap", type=float, default=0.25)
-    parser.add_argument("--imgsz", type=int, default=1024)
-    parser.add_argument("--conf", type=float, default=0.30)
+    parser.add_argument(
+        "--imgsz",
+        type=int,
+        help=f"Размер входа. NEON {NEON_SIZE}, Trees Combined 640, другие модели 1024",
+    )
+    parser.add_argument(
+        "--conf", type=float, help=f"Порог NEON {NEON_CONF}, другие модели 0.30"
+    )
     parser.add_argument("--iou", type=float, default=0.65)
     parser.add_argument("--merge-iou", type=float, default=0.45)
     parser.add_argument("--min-area", type=int, default=16)
@@ -24,12 +37,16 @@ def options(parser):
 
 
 def inference_args(a):
+    neon = a.weights.name == NEON
+    default_size = 640 if a.weights.name in (V8, LAST) else 1024
     return {
         "device": device(a.device),
-        "tile": a.tile,
+        "tile": a.tile if a.tile is not None else (400 if neon else 1280),
         "overlap": a.overlap,
-        "imgsz": a.imgsz,
-        "conf": a.conf,
+        "imgsz": a.imgsz
+        if a.imgsz is not None
+        else (NEON_SIZE if neon else default_size),
+        "conf": a.conf if a.conf is not None else (NEON_CONF if neon else 0.30),
         "iou": a.iou,
         "merge_iou": a.merge_iou,
         "min_area": a.min_area,
@@ -37,10 +54,13 @@ def inference_args(a):
     }
 
 
-def run_one(source, folder, model, cls, settings, bands, progress=None):
+def run_one(
+    source, folder, model, cls, settings, bands, progress=None, *, task="segment"
+):
     with Photo(source, bands) as photo:
-        crowns = infer(photo, model, cls, progress=progress, **settings)
-        save_result(
+        crowns = infer(photo, model, cls, task=task, progress=progress, **settings)
+        save = save_detections if task == "detect" else save_result
+        save(
             folder,
             photo,
             crowns,
@@ -53,8 +73,17 @@ def run_one(source, folder, model, cls, settings, bands, progress=None):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--source", required=True, type=Path)
-    options(p)
+    p.add_argument(
+        "--detect",
+        action="store_true",
+        help="Запустить детектор YOLOv8 вместо сегментации",
+    )
+    options(p, require_weights=False)
+    p.set_defaults(weights=None)
     a = p.parse_args()
+    task = "detect" if a.detect else "segment"
+    if a.weights is None:
+        a.weights = Path("models") / (V8 if a.detect else NEON)
     files = (
         sorted(
             f for f in a.source.iterdir() if f.is_file() and f.suffix.lower() in EXTS
@@ -64,14 +93,21 @@ if __name__ == "__main__":
     )
     if not files or not files[0].is_file():
         p.error("Нет изображений")
-    model, cls = load_model(a.weights, "segment")
+    if not a.weights.is_file():
+        preset = "v8" if a.detect else "neon"
+        p.error(
+            f"Сначала выполните python download_models.py --preset {preset} или укажите --weights."
+        )
+    model, cls = load_model(a.weights, task)
     settings = inference_args(a)
     root = fresh(a.output, "predict")
     print(root)
     failed = 0
     for path in files:
         try:
-            count = run_one(path, root / path.name, model, cls, settings, a.bands)
+            count = run_one(
+                path, root / path.name, model, cls, settings, a.bands, task=task
+            )
             print(path.name, count)
         except (ValueError, OSError) as exc:
             print(path.name, exc)
