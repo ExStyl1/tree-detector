@@ -1,4 +1,16 @@
-# ![Детектор деревьев · Python 3.11 · Ultralytics YOLOv8m · Open Images V7](docs/assets/cover.svg)
+# Tree Detector
+
+| Версия | Что умеет | Как начать |
+|:--|:--|:--|
+| **[AI 2.0 · YOLO26m-seg](tree_detector_v2/README.md)** | Индивидуальные маски крон, подсчёт, большие аэроснимки и GeoTIFF | [Перейти с YOLOv8](tree_detector_v2/docs/migration.md) · [Скачать ZIP](https://github.com/ExStyl1/tree-detector/releases/download/v2.0.0/Tree-Detector-AI-2.0.zip) |
+| **[1.x · YOLOv8m](#быстрый-старт)** | Рамки и уверенность для каждого дерева | [Быстрый старт](#быстрый-старт) · [Дообучение](docs/training.md) |
+
+> [!TIP]
+> Есть свой `best.pt` от YOLOv8? [Утилита миграции](tree_detector_v2/migrate_v8.py) поможет найти пропуски в разметке. Для работы 2.0 нужны проверенные контуры и отдельное обучение. Старый детектор можно продолжать использовать по инструкции ниже.
+
+## Версия 1 · Детекция деревьев
+
+![Детектор деревьев · Python 3.11 · Ultralytics YOLOv8m · Open Images V7](docs/assets/cover.svg)
 
 <p align="center">
   <a href="#быстрый-старт"><b>Быстрый старт</b></a>　·　

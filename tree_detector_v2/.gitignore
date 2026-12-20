@@ -1,0 +1,13 @@
+.venv*/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+/models/
+/datasets/
+/runs/
+/output/
+*.pt
+*.cache
+*.csv
+.env
+.DS_Store

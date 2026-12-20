@@ -1,0 +1,95 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tree Detector · Проверка крон</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101c1b;color:#edf8f1;font:15px/1.5 system-ui}header,aside,footer{padding:14px 20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}header{border-bottom:1px solid #31544d}strong{color:#9ef5ba}select{flex:1;min-width:140px;max-width:60vw}select,button{font:inherit;border:1px solid #53746b;background:#213633;border-radius:8px;color:white;padding:7px 11px;cursor:pointer}button:hover{border-color:#b0fdcb}.yes{background:#9df9b9;color:#05251c;font-weight:bold}.danger{color:#ffac99}#view{max-height:63vh;overflow:auto;background:#081313;text-align:center}canvas{display:block;cursor:crosshair;margin:auto;touch-action:none}p{margin:4px 20px;color:#bccec4}#status{margin-left:auto;color:#fdc988}#tip{font-size:13px}#title{font-size:19px;margin-right:14px}
+</style>
+<header><strong id="title">Проверка крон</strong><button id="prev">←</button><select id="files"></select><button id="next">→</button><span id="count"></span><span id="pct"></span></header>
+<aside><button id="new">+ Крона</button><button id="finish">Замкнуть</button><button id="del">Удалить крону</button><button id="undo">Отменить</button><label><input id="boxes" type="checkbox" checked> Рамки</label><label>Масштаб <input id="zoom" type="range" min="1" max="5" step=".25" value="1"></label><span id="status" role="status"></span></aside>
+<div id="view"><canvas id="canvas"></canvas></div>
+<footer><button class="yes" id="approve">Подтвердить снимок</button><button id="draft">Сохранить черновик</button><button id="exclude" class="danger">Исключить снимок</button><button id="todo">Следующий непроверенный →</button></footer>
+<p id="info"></p><p id="tip">Щелчок выбирает крону. Перетаскивайте белые точки. Щелчок по ребру добавляет вершину, правая кнопка удаляет её. Для новой кроны поставьте точки и нажмите «Замкнуть». Прокрутка перемещает увеличенное изображение.</p>
+<script>
+const $=id=>document.getElementById(id),c=$('canvas'),g=c.getContext('2d'),colors=['#92fe7c','#6ce3ff','#fda0ed','#ffc934','#81a7ff']
+let list=[],i=0,item,img,ps=[],sel=-1,drag=-1,newPoly=false,historyStack=[],dirty=false,loading=false
+const say=s=>$('status').textContent=s
+const labels={draft:'Проверить',approved:'Готово',excluded:'Исключён'}
+function menu(){ $('files').replaceChildren(...list.map(([name,state],n)=>new Option((n+1)+' · '+labels[state]+' · '+name,n)));$('files').value=i; $('pct').textContent='Проверено '+list.filter(r=>r[1]!=='draft').length+' / '+list.length}
+async function load(n){
+ if(loading||n<0||n>=list.length||dirty&&!confirm('Покинуть снимок без сохранения правок?')){menu();return}
+ loading=true;say('Загрузка…')
+ try{
+ const res=await fetch('item/'+n),data=await res.json();if(!res.ok)throw Error(data)
+ const image=new Image();image.src='image/'+n;await image.decode()
+ i=n;img=image;item=data;ps=data.polygons;sel=-1;drag=-1;dirty=false;newPoly=false;historyStack=[];menu()
+ $('info').textContent=item.source+' · '+item.area+' · '+item.split+'   '+data.warnings.join(' · ')
+ say(labels[item.status]);$('zoom').value=1;draw()
+ }catch(e){say(String(e))}finally{loading=false}
+}
+function saveUndo(){historyStack.push(structuredClone(ps));if(historyStack.length>35)historyStack.shift();dirty=true;say('Есть правки')}
+function draw(){
+ if(!img)return
+ c.width=item.width;c.height=item.height;c.style.width=Math.min($('view').clientWidth,innerHeight*.62*c.width/c.height)*$('zoom').value+'px'
+ const u=c.width/c.clientWidth;g.drawImage(img,0,0,c.width,c.height);g.lineWidth=1.7*u
+ if($('boxes').checked){
+ const rect=([a,b,d,e])=>g.strokeRect(a*c.width,b*c.height,(d-a)*c.width,(e-b)*c.height)
+ g.strokeStyle='#fff9';g.setLineDash([6*u,4*u]);item.boxes.forEach(rect)
+ g.strokeStyle='#ffae40';g.setLineDash([10*u,4*u])
+ for(const {box,confidence} of item.suggestions||[]){
+ rect(box)
+ const text='v8 '+Math.round(100*confidence)+'%'
+ g.font='bold '+13*u+'px sans-serif'
+ const w=g.measureText(text).width+10*u,x=Math.min(c.width-w,box[0]*c.width),y=Math.max(0,box[1]*c.height-20*u)
+ g.fillStyle='#ffae40';g.fillRect(x,y,w,20*u);g.fillStyle='#271a07';g.fillText(text,x+5*u,y+15*u)
+ }
+ g.setLineDash([])
+ }
+ ps.forEach((points,k)=>{
+ const color=colors[k%colors.length];g.beginPath();points.forEach(([x,y])=>g.lineTo(x,y))
+ if(!newPoly||k!==sel)g.closePath()
+ g.fillStyle=color+'55';g.strokeStyle=k===sel?'#fff':color;g.fill();g.stroke()
+ if(k===sel)for(const [x,y] of points){g.beginPath();g.arc(x,y,4*u,0,2*Math.PI);g.fillStyle='white';g.fill();g.strokeStyle='#133c2a';g.stroke()}
+ if(points.length){g.font='bold '+14*u+'px sans-serif';const [x,y]=points[0];g.fillStyle='#000a';g.fillRect(x,y,30*u,20*u);g.fillStyle='#fff';g.fillText(k+1,x+3*u,y+15*u)}
+ })
+ $('count').textContent='Кроны '+ps.length+' · Рамки '+item.boxes.length+(item.suggestions?.length?' · YOLOv8 +'+item.suggestions.length:'')
+}
+function pos(e){let b=c.getBoundingClientRect();return [Math.min(c.width,Math.max(0,(e.clientX-b.left)*c.width/b.width)),Math.min(c.height,Math.max(0,(e.clientY-b.top)*c.height/b.height))]}
+function vertex([x,y]){return ps[sel]?.findIndex(([a,b])=>Math.hypot(x-a,y-b)<7*c.width/c.clientWidth)??-1}
+c.oncontextmenu=e=>{e.preventDefault();if(loading)return;let j=vertex(pos(e));if(j>=0&&ps[sel].length>3){saveUndo();ps[sel].splice(j,1);draw()}}
+c.onpointerdown=e=>{
+ if(e.button!==0||loading||!item)return;let p=pos(e),j=vertex(p)
+ if(newPoly){ps[sel].push(p);draw();return}
+ if(j>=0){saveUndo();drag=j;c.setPointerCapture(e.pointerId);return}
+ if(sel>=0){
+ let poly=ps[sel]
+ for(let a=0;a<poly.length;a++){
+ let [x,y]=poly[a],[b,d]=poly[(a+1)%poly.length],dx=b-x,dy=d-y
+ let t=((p[0]-x)*dx+(p[1]-y)*dy)/(dx*dx+dy*dy)
+ if(t>0&&t<1&&Math.hypot(p[0]-x-t*dx,p[1]-y-t*dy)<5*c.width/c.clientWidth){saveUndo();poly.splice(a+1,0,p);draw();return}
+ }}
+ let hits=[];ps.forEach((q,k)=>{g.beginPath();q.forEach(([x,y])=>g.lineTo(x,y));g.closePath();if(g.isPointInPath(...p))hits.push(k)})
+ sel=hits[(hits.indexOf(sel)+1)%hits.length]??-1;draw()
+}
+c.onpointermove=e=>{if(drag>=0&&sel>=0){ps[sel][drag]=pos(e);draw()}}
+c.onpointerup=c.onpointercancel=()=>drag=-1
+$('new').onclick=()=>{if(!item||newPoly||loading)return;saveUndo();sel=ps.length;ps.push([]);newPoly=true;say('Поставьте вершины по контуру');draw()}
+$('finish').onclick=()=>{if(!newPoly)return;if(ps[sel].length<3)return say('Нужно не менее трёх вершин');newPoly=false;say('Крона добавлена');draw()}
+$('del').onclick=()=>{if(sel<0||loading)return;if(!newPoly)saveUndo();ps.splice(sel,1);newPoly=false;sel=-1;draw()}
+$('undo').onclick=()=>{if(loading)return;if(newPoly&&ps[sel].length){ps[sel].pop()}else if(historyStack.length){ps=historyStack.pop();newPoly=false;sel=-1}draw()}
+$('files').onchange=e=>load(+e.target.value);$('prev').onclick=()=>load(i-1);$('next').onclick=()=>load(i+1)
+$('todo').onclick=()=>{for(let k=1;k<=list.length;k++){let n=(i+k)%list.length;if(list[n][1]==='draft')return load(n)}say('Все снимки проверены')}
+$('boxes').onchange=$('zoom').oninput=window.onresize=draw
+async function save(status){
+ if(!item||loading)return
+ if(newPoly)return say('Замкните или удалите новую крону')
+ if(status==='approved'&&(!ps.length||ps.length!==item.boxes.length||item.suggestions?.length)&&!confirm('Количество крон — '+ps.length+'. Все деревья размечены верно?'))return
+ loading=true
+ try{
+ const response=await fetch('item/'+i,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({status,polygons:ps,empty:!ps.length})})
+ const data=await response.json();if(!response.ok)throw Error(data)
+ dirty=false;list[i][1]=status;menu();say(labels[status]+' · сохранено')
+ }catch(e){say(String(e))}finally{loading=false}
+}
+$('approve').onclick=()=>save('approved');$('draft').onclick=()=>save('draft');$('exclude').onclick=()=>save('excluded')
+window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=''}}
+fetch('list').then(r=>r.json()).then(data=>{list=data;load(Math.max(0,list.findIndex(v=>v[1]==='draft')))})
+</script></html>
