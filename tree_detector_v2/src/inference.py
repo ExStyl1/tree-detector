@@ -7,6 +7,7 @@ from rasterio.features import shapes
 from rasterio.windows import Window
 from shapely.geometry import box, shape
 
+from src.consensus import consensus, unflip
 from src.data import read_rgb
 from tiling import Crown, at_seam, deduplicate, windows
 
@@ -92,9 +93,14 @@ def model_instances(result, tile, w, h, task, min_area):
             geom = box(l + x, t + y, u + x, v + y)
         else:
             mask = result.masks.data[k].cpu().numpy().astype("uint8")
-            trans = Affine.translation(x, y) * Affine.scale(
-                (r - x) / mask.shape[1], (b - y) / mask.shape[0]
-            )
+            sx, sy = (r - x) / mask.shape[1], (b - y) / mask.shape[0]
+            # Polygonize only the occupied rectangle, retaining full-image offsets.
+            rows = np.flatnonzero(mask.any(axis=1))
+            if not rows.size:
+                continue
+            cols = np.flatnonzero(mask.any(axis=0))
+            mask = mask[rows[0] : rows[-1] + 1, cols[0] : cols[-1] + 1]
+            trans = Affine(sx, 0, x + sx * int(cols[0]), 0, sy, y + sy * int(rows[0]))
             parts = [
                 shape(g)
                 for g, value in shapes(mask, mask=mask > 0, transform=trans)
@@ -131,6 +137,7 @@ def infer(
     max_det=1000,
     progress=None,
     priority_conf=0.0,
+    tta=False,
 ):
     if (
         imgsz < 32
@@ -144,20 +151,40 @@ def infer(
     items = []
     for step, rect in enumerate(rects):
         crop = photo.read(rect)
-        result = model.predict(
-            source=crop,
-            conf=conf,
-            classes=[cls],
-            imgsz=imgsz,
-            iou=iou,
-            device=device,
-            retina_masks=True,
-            max_det=max_det,
-            verbose=False,
-            save=False,
-            nms=True,
-        )[0]
-        items.extend(model_instances(result, rect, photo.w, photo.h, task, min_area))
+        # Each candidate contributing to a retained group scores at least
+        # a quarter of its anchor. Use the same lower bound in AP evaluation.
+        floor = min(conf, max(0.001, conf / 4)) if tta else conf
+        sizes = (imgsz, max(imgsz + 32, 32 * round(imgsz / 24))) if tta else (imgsz,)
+        views = []
+        for size in sizes:
+            for flip in (False, True) if tta else (False,):
+                result = model.predict(
+                    source=crop.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+                    if flip
+                    else crop,
+                    conf=floor,
+                    classes=[cls],
+                    imgsz=size,
+                    iou=iou,
+                    device=device,
+                    retina_masks=True,
+                    max_det=max_det,
+                    verbose=False,
+                    save=False,
+                    nms=True,
+                )[0]
+                found = list(
+                    model_instances(result, rect, photo.w, photo.h, task, min_area)
+                )
+                if flip:
+                    found = [unflip(c, photo.w, photo.h) for c in found]
+                if tta:
+                    found = deduplicate(found, merge_iou)
+                views.append(found)
+        if tta:
+            items.extend(c for c in consensus(views) if c.score >= conf)
+        else:
+            items.extend(views[0])
         if progress:
             progress((step + 1) / len(rects))
     return deduplicate(items, merge_iou, priority_conf)

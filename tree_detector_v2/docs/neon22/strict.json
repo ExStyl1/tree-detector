@@ -1,0 +1,127 @@
+{
+  "settings": {
+    "conf": 0.52,
+    "imgsz": 384,
+    "tta": true,
+    "device": "cpu",
+    "tile": 0
+  },
+  "weights_sha256": "4a716bc4fa36f78b84ac472979e291eaef9036e750871dc7fe19b23f368f0012",
+  "criterion": "val recall_at_precision_90",
+  "validation": {
+    "conf": 0.52,
+    "matched": 63,
+    "predictions": 70,
+    "precision": 0.9,
+    "recall": 0.2135593220338983,
+    "f1": 0.3452054794520548,
+    "f2": 0.252
+  },
+  "test": [
+    {
+      "file": "CLBJ_040_2018.tif",
+      "gt": 52,
+      "predictions": 14,
+      "matched": 12
+    },
+    {
+      "file": "CLBJ_042_2018.tif",
+      "gt": 64,
+      "predictions": 8,
+      "matched": 8
+    },
+    {
+      "file": "SCBI_046_2019.tif",
+      "gt": 41,
+      "predictions": 4,
+      "matched": 4
+    },
+    {
+      "file": "SCBI_047_2019.tif",
+      "gt": 32,
+      "predictions": 5,
+      "matched": 5
+    },
+    {
+      "file": "SOAP_031_2019.tif",
+      "gt": 59,
+      "predictions": 10,
+      "matched": 10
+    },
+    {
+      "file": "SOAP_056_2019.tif",
+      "gt": 55,
+      "predictions": 3,
+      "matched": 2
+    },
+    {
+      "file": "TALL_017_2019.tif",
+      "gt": 31,
+      "predictions": 8,
+      "matched": 7
+    }
+  ],
+  "extra": [
+    {
+      "file": "ABBY_063_2019.tif",
+      "gt": 57,
+      "predictions": 6,
+      "matched": 6
+    },
+    {
+      "file": "ABBY_076_2019.tif",
+      "gt": 103,
+      "predictions": 26,
+      "matched": 25
+    },
+    {
+      "file": "BONA_005_2019.tif",
+      "gt": 59,
+      "predictions": 4,
+      "matched": 4
+    },
+    {
+      "file": "BONA_012_2019.tif",
+      "gt": 82,
+      "predictions": 36,
+      "matched": 34
+    },
+    {
+      "file": "BONA_014_2019.tif",
+      "gt": 63,
+      "predictions": 23,
+      "matched": 22
+    },
+    {
+      "file": "BONA_018_2019.tif",
+      "gt": 51,
+      "predictions": 15,
+      "matched": 15
+    },
+    {
+      "file": "UNDE_001_2017.tif",
+      "gt": 66,
+      "predictions": 6,
+      "matched": 6
+    },
+    {
+      "file": "UNDE_006_2017.tif",
+      "gt": 52,
+      "predictions": 6,
+      "matched": 6
+    },
+    {
+      "file": "UNDE_065_2017.tif",
+      "gt": 68,
+      "predictions": 17,
+      "matched": 17
+    }
+  ],
+  "combined": {
+    "precision": 0.9581151832460733,
+    "recall": 0.19572192513368983,
+    "matched": 183,
+    "gt": 935,
+    "predictions": 191
+  }
+}

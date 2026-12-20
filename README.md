@@ -1,16 +1,16 @@
 # Tree Detector
 
-**Готовые веса для аэрофотоснимков**　·　[Скачать AI 2.1](https://github.com/ExStyl1/tree-detector/releases/tag/v2.1.0)　·　[Результаты и ограничения](tree_detector_v2/docs/models.md)　·　[Дообучение](tree_detector_v2/README.md#5-обучение)
+**Готовые веса для аэрофотоснимков**　·　[Скачать AI 2.2](https://github.com/ExStyl1/tree-detector/releases/tag/v2.2.0)　·　[Результаты и ограничения](tree_detector_v2/docs/models.md)　·　[Дообучение](tree_detector_v2/README.md#5-обучение)
 
 | Задача | Модель | Что скачать |
 |:--|:--|:--|
-| Контуры отдельных крон, счёт, маски PNG и GeoJSON | **[YOLO26m-seg · NEON](tree_detector_v2/README.md)** | [Сегментатор](https://github.com/ExStyl1/tree-detector/releases/download/v2.1.0/yolo26m-seg-neon.pt) |
+| Контуры отдельных крон, счёт, маски PNG и GeoJSON | **[YOLO26m-seg · NEON](tree_detector_v2/README.md)** | [Сегментатор](https://github.com/ExStyl1/tree-detector/releases/download/v2.2.0/yolo26m-seg-neon-v2.pt) |
 | Рамки деревьев на аэроснимках | **[YOLOv8m · Trees Combined v1](https://github.com/ExStyl1/tree-detector/releases/tag/trees-combined-v1)** | [best](https://github.com/ExStyl1/tree-detector/releases/download/trees-combined-v1/trees-combined-v1-best.pt) · [last](https://github.com/ExStyl1/tree-detector/releases/download/trees-combined-v1/trees-combined-v1-last.pt) |
 | Деревья на обычных фотографиях | [YOLOv8m · Open Images V7](#быстрый-старт) | Автозагрузка при первом запуске `main.py` |
 
 ## Аэроснимки за несколько команд
 
-В [инструкции AI 2.1](tree_detector_v2/README.md) есть установка для Windows с CUDA и macOS. Из папки `tree_detector_v2` в окружении с зависимостями выполните
+В [инструкции AI 2.2](tree_detector_v2/README.md) есть установка для Windows с CUDA и macOS. Из папки `tree_detector_v2` в окружении с зависимостями выполните
 
 ```bash
 python download_models.py --preset neon
@@ -21,12 +21,12 @@ python -m streamlit run app.py --server.address 127.0.0.1
 Замените путь на свой снимок или папку. Для проверки без своих фотографий выполните `python neon_eval.py --download --split val`. Скрипт загрузит восемь небольших TIFF, проверит контрольные суммы и посчитает метрики.
 
 > [!NOTE]
-> YOLO26m-seg обучена на небольшой выборке NEON с контурами от SAM 2.1. Проверьте её на своей высоте съёмки и типе леса. [Как проверяли маски и счёт →](tree_detector_v2/docs/models.md)
+> На 16 контрольных кадрах модель нашла 582 из 935 деревьев (полнота 62,2%). Доля подтверждённых предсказаний составила 56,8%. В [строгом режиме](tree_detector_v2/README.md#как-сократить-ложные-срабатывания) подтвердились 95,8% предсказаний, при этом найдено только 19,6% деревьев. [Как проверяли маски и счёт →](tree_detector_v2/docs/models.md)
 
 <details>
 <summary><b>Запустить дообученную YOLOv8m на аэроснимке</b></summary>
 
-Из папки `tree_detector_v2` с зависимостями AI 2.1 выполните
+Из папки `tree_detector_v2` с зависимостями AI 2.2 выполните
 
 ```bash
 python download_models.py --preset v8

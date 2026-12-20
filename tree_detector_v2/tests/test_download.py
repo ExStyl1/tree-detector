@@ -6,7 +6,9 @@ import pytest
 import download_models as assets
 
 
-@pytest.mark.parametrize("preset", ["train", "v8", "v8-last", "neon", "migration"])
+@pytest.mark.parametrize(
+    "preset", ["train", "v8", "v8-last", "neon", "neon21", "migration"]
+)
 def test_presets_verified_and_cached(tmp_path, monkeypatch, preset):
     get = MagicMock()
     monkeypatch.setattr(assets.requests, "get", get)

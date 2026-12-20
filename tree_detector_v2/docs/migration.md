@@ -1,4 +1,4 @@
-[← Tree Detector AI 2.1](../README.md)　/　[Утилита миграции](../migrate_v8.py)　/　[Проверки](verification.md)
+[← Tree Detector AI 2.2](../README.md)　/　[Утилита миграции](../migrate_v8.py)　/　[Проверки](verification.md)
 
 # Переход с дообученной YOLOv8m на YOLO26m-seg
 
@@ -24,7 +24,7 @@
 Выберите **один способ**. Если в корне уже есть `tree_detector_v2` с локальными изменениями, сохраните её отдельно и распакуйте релиз в свободную папку.
 
 - **Git.** Из корня старой копии проверьте `git status --short --branch`. На чистой ветке `main` выполните `git pull --ff-only origin main`. При конфликте или расхождении истории используйте архив и сохраните свои изменения.
-- **ZIP.** Скачайте [Tree-Detector-AI-2.1.zip](https://github.com/ExStyl1/tree-detector/releases/download/v2.1.0/Tree-Detector-AI-2.1.zip) и извлеките из него папку `tree_detector_v2` рядом со старым `main.py`.
+- **ZIP.** Скачайте [Tree-Detector-AI-2.2.zip](https://github.com/ExStyl1/tree-detector/releases/download/v2.2.0/Tree-Detector-AI-2.2.zip) и извлеките из него папку `tree_detector_v2` рядом со старым `main.py`.
 
 Откройте PowerShell в папке с `main.py`. Сначала проверьте старое окружение, источник и список весов. Этот этап ничего не обучает.
 

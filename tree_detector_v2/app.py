@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 import requests
 import streamlit as st
 
-from download_models import NEON, NEON_CONF, NEON_SIZE, download
+from download_models import NEON, NEON21, download, profile
 from predict import run_one
 from src.common import EXTS, device, fresh, load_model, read_json
 
@@ -30,7 +30,7 @@ def archive(folder):
 
 
 def main():
-    st.caption("TREE DETECTOR AI   /   2.1")
+    st.caption("TREE DETECTOR AI   /   2.2")
     st.title("Кроны деревьев")
     with st.sidebar:
         st.header("Параметры")
@@ -39,10 +39,12 @@ def main():
         model_path = st.text_input(
             "Сегментационные веса", value=str(own if own.is_file() else release)
         )
-        neon = Path(model_path.strip('"')).name == NEON
+        name = Path(model_path.strip('"')).name
+        neon = name in (NEON, NEON21)
+        size, cutoff, multi = profile(name)
         if neon:
             st.caption(
-                "YOLO26m-seg · пробная модель NEON. Проверьте результат на своих снимках."
+                f"YOLO26m-seg · NEON {'2.2' if name == NEON else '2.1'}. Проверьте результат на своих снимках."
             )
             if (
                 Path(model_path.strip('"')) == release
@@ -60,7 +62,22 @@ def main():
                 "Нужен обученный класс tree. Для весов YOLOv8 Detect используйте predict.py --detect."
             )
         backend = st.selectbox("Устройство", ["auto", "0", "cpu", "mps"])
-        conf = st.slider("Уверенность", 0.01, 1.0, NEON_CONF if neon else 0.30, 0.01)
+        strict = name == NEON and st.toggle(
+            "Строгий отбор",
+            help="Выводить только уверенные предсказания. Пропусков будет больше.",
+        )
+        if strict:
+            conf, tta = 0.52, True
+            st.caption(
+                "Порог 0,52 · четыре прохода. На 16 контрольных снимках подтвердились 183 из 191 предсказания. Найдено 19,6% размеченных деревьев."
+            )
+        else:
+            conf = st.slider("Уверенность", 0.01, 1.0, cutoff, 0.01)
+            tta = st.checkbox(
+                "Два масштаба и отражение",
+                value=multi,
+                help="Четыре прохода по каждому тайлу. Снимите флажок для ускорения.",
+            )
         tile = st.selectbox(
             "Сторона тайла, пикс.",
             [400, 512, 768, 1024, 1280, 1536, 2048, 0],
@@ -69,15 +86,23 @@ def main():
         )
         overlap = st.slider("Перекрытие тайлов", 0.05, 0.65, 0.25, 0.05)
         with st.expander("Тонкая настройка"):
-            imgsz = st.select_slider(
-                "Вход модели",
-                [320, 384, 512, 640, 768, 960, 1024, 1280],
-                value=NEON_SIZE if neon else 1024,
+            imgsz = (
+                size
+                if strict
+                else st.select_slider(
+                    "Вход модели",
+                    [320, 384, 512, 640, 768, 960, 1024, 1280],
+                    value=size,
+                )
             )
             iou = st.slider("IoU рамок в тайле", 0.1, 1.0, 0.65, 0.05)
             merge = st.slider("IoU объединения масок", 0.1, 1.0, 0.45, 0.05)
             area = st.number_input("Минимальная площадь, пикс²", 1, 100000, 16)
             channel = st.text_input("Каналы TIFF в порядке RGB", "1 2 3")
+        if tta:
+            st.caption(
+                "Уверенность учитывает согласие четырёх проходов. Для подсчёта проверьте ложные срабатывания и пропуски."
+            )
     mode = st.radio(
         "Источник",
         ["Загрузить снимок", "Локальный файл на этом компьютере"],
@@ -112,6 +137,7 @@ def main():
         checkpoint.stat().st_mtime_ns,
         backend,
         conf,
+        tta,
         tile,
         overlap,
         imgsz,
@@ -130,6 +156,7 @@ def main():
             settings = {
                 "device": device(backend),
                 "tile": tile,
+                "tta": tta,
                 "overlap": overlap,
                 "imgsz": imgsz,
                 "conf": conf,

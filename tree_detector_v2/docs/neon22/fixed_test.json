@@ -1,0 +1,92 @@
+{
+  "dataset": "10.5281/zenodo.5914554",
+  "split": "test",
+  "weights_sha256": "4a716bc4fa36f78b84ac472979e291eaef9036e750871dc7fe19b23f368f0012",
+  "index_sha256": "aa4d5a1f7a7a1484b97b7613993d405ad7d8631930f426eff2857f9cf66a0042",
+  "settings": {
+    "imgsz": 640,
+    "tta": false,
+    "conf": 0.2,
+    "floor": 0.001,
+    "tile": 0,
+    "device": "cpu",
+    "gap": 3
+  },
+  "box": {
+    "precision": 0.48859934853420195,
+    "recall": 0.4491017964071856,
+    "mAP50": 0.4629985576314306,
+    "mAP50_95": 0.16626117479254315,
+    "matched": 150,
+    "gt": 334,
+    "predictions": 307,
+    "mean_IoU_matched": 0.7077484917165923,
+    "mean_Dice_matched": 0.8237167600055512,
+    "IoU_per_GT": 0.3178511190343977,
+    "Dice_per_GT": 0.36993267664919965,
+    "adjacent_pairs": 394,
+    "separated_pairs": 87,
+    "separated_fraction": 0.22081218274111675
+  },
+  "mask": null,
+  "mae": 9.857142857142858,
+  "bias": -3.857142857142857,
+  "images": [
+    {
+      "file": "CLBJ_040_2018.tif",
+      "site": "CLBJ",
+      "truth": 52,
+      "predicted": 43,
+      "matched": 27,
+      "error": -9
+    },
+    {
+      "file": "CLBJ_042_2018.tif",
+      "site": "CLBJ",
+      "truth": 64,
+      "predicted": 56,
+      "matched": 27,
+      "error": -8
+    },
+    {
+      "file": "SCBI_046_2019.tif",
+      "site": "SCBI",
+      "truth": 41,
+      "predicted": 43,
+      "matched": 20,
+      "error": 2
+    },
+    {
+      "file": "SCBI_047_2019.tif",
+      "site": "SCBI",
+      "truth": 32,
+      "predicted": 44,
+      "matched": 16,
+      "error": 12
+    },
+    {
+      "file": "SOAP_031_2019.tif",
+      "site": "SOAP",
+      "truth": 59,
+      "predicted": 47,
+      "matched": 29,
+      "error": -12
+    },
+    {
+      "file": "SOAP_056_2019.tif",
+      "site": "SOAP",
+      "truth": 55,
+      "predicted": 36,
+      "matched": 15,
+      "error": -19
+    },
+    {
+      "file": "TALL_017_2019.tif",
+      "site": "TALL",
+      "truth": 31,
+      "predicted": 38,
+      "matched": 16,
+      "error": 7
+    }
+  ]
+}

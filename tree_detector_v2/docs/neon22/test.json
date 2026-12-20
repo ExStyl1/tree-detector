@@ -1,0 +1,92 @@
+{
+  "dataset": "10.5281/zenodo.5914554",
+  "split": "test",
+  "weights_sha256": "4a716bc4fa36f78b84ac472979e291eaef9036e750871dc7fe19b23f368f0012",
+  "index_sha256": "aa4d5a1f7a7a1484b97b7613993d405ad7d8631930f426eff2857f9cf66a0042",
+  "settings": {
+    "imgsz": 384,
+    "tta": true,
+    "conf": 0.15,
+    "floor": 0.001,
+    "tile": 0,
+    "device": "cpu",
+    "gap": 3
+  },
+  "box": {
+    "precision": 0.5542168674698795,
+    "recall": 0.5508982035928144,
+    "mAP50": 0.5598350712177708,
+    "mAP50_95": 0.21457188100438573,
+    "matched": 184,
+    "gt": 334,
+    "predictions": 332,
+    "mean_IoU_matched": 0.7096137571248228,
+    "mean_Dice_matched": 0.8243113228809789,
+    "IoU_per_GT": 0.3909249440448126,
+    "Dice_per_GT": 0.45411162697634766,
+    "adjacent_pairs": 394,
+    "separated_pairs": 130,
+    "separated_fraction": 0.3299492385786802
+  },
+  "mask": null,
+  "mae": 8.0,
+  "bias": -0.2857142857142857,
+  "images": [
+    {
+      "file": "CLBJ_040_2018.tif",
+      "site": "CLBJ",
+      "truth": 52,
+      "predicted": 44,
+      "matched": 29,
+      "error": -8
+    },
+    {
+      "file": "CLBJ_042_2018.tif",
+      "site": "CLBJ",
+      "truth": 64,
+      "predicted": 60,
+      "matched": 33,
+      "error": -4
+    },
+    {
+      "file": "SCBI_046_2019.tif",
+      "site": "SCBI",
+      "truth": 41,
+      "predicted": 51,
+      "matched": 28,
+      "error": 10
+    },
+    {
+      "file": "SCBI_047_2019.tif",
+      "site": "SCBI",
+      "truth": 32,
+      "predicted": 43,
+      "matched": 19,
+      "error": 11
+    },
+    {
+      "file": "SOAP_031_2019.tif",
+      "site": "SOAP",
+      "truth": 59,
+      "predicted": 62,
+      "matched": 40,
+      "error": 3
+    },
+    {
+      "file": "SOAP_056_2019.tif",
+      "site": "SOAP",
+      "truth": 55,
+      "predicted": 38,
+      "matched": 20,
+      "error": -17
+    },
+    {
+      "file": "TALL_017_2019.tif",
+      "site": "TALL",
+      "truth": 31,
+      "predicted": 34,
+      "matched": 15,
+      "error": 3
+    }
+  ]
+}

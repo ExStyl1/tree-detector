@@ -14,9 +14,22 @@ SAM = "sam2.1_t.pt"
 BASE = "yolo26m-seg.pt"
 V8 = "trees-combined-v1-best.pt"
 LAST = "trees-combined-v1-last.pt"
-NEON = "yolo26m-seg-neon.pt"
-NEON_SIZE = 640
-NEON_CONF = 0.2
+NEON21 = "yolo26m-seg-neon.pt"
+NEON = "yolo26m-seg-neon-v2.pt"
+NEON_SIZE = 384
+NEON_CONF = 0.15
+NEON_TTA = True
+
+
+def profile(filename):
+    """Default input size, cutoff and multi-view inference for published files."""
+    if filename == NEON:
+        return NEON_SIZE, NEON_CONF, NEON_TTA
+    if filename == NEON21:
+        return 640, 0.20, False
+    return (640 if filename in (V8, LAST) else 1024), 0.30, False
+
+
 ASSETS = {
     SAM: (OFFICIAL, "3c1e81ca9b037dd39d70a014ddb9a813d6c4c4e12555420db7eaff31689bd4e3"),
     BASE: (
@@ -32,6 +45,10 @@ ASSETS = {
         "029d406ba436822a5ac8d966fc0926081e1019fe10d39927eb9f3b4032e67e8c",
     ),
     NEON: (
+        f"{RELEASES}/v2.2.0",
+        "4a716bc4fa36f78b84ac472979e291eaef9036e750871dc7fe19b23f368f0012",
+    ),
+    NEON21: (
         f"{RELEASES}/v2.1.0",
         "8fa3901316356b8ec434e9798b7f8b4d30741ae3e4981a93b7bab8bf7f7c45ef",
     ),
@@ -39,6 +56,7 @@ ASSETS = {
 PRESETS = {
     "train": (SAM, BASE),
     "neon": (NEON,),
+    "neon21": (NEON21,),
     "v8": (V8,),
     "v8-last": (LAST,),
     "migration": (V8, SAM, BASE),
@@ -80,7 +98,7 @@ if __name__ == "__main__":
         "--preset",
         choices=PRESETS,
         default="train",
-        help="train — исходные SAM и YOLO26, neon — обученная сегментация, "
+        help="train — исходные SAM и YOLO26, neon — сегментация 2.2, neon21 — версия 2.1, "
         "v8 и v8-last — детекторы, migration — v8 и исходные веса",
     )
     p.add_argument("--dir", type=Path, default=Path("models"))

@@ -1,0 +1,35 @@
+{
+  "old_": {
+    "gt": 935,
+    "matched": 405,
+    "predictions": 669,
+    "missed": 530,
+    "unmatched": 264,
+    "recall": 0.43315508021390375,
+    "precision": 0.6053811659192825,
+    "f1": 0.5049875311720698,
+    "mae": 19.0
+  },
+  "fixed_": {
+    "gt": 935,
+    "matched": 513,
+    "predictions": 957,
+    "missed": 422,
+    "unmatched": 444,
+    "recall": 0.5486631016042781,
+    "precision": 0.5360501567398119,
+    "f1": 0.5422832980972516,
+    "mae": 10.625
+  },
+  "selected": {
+    "gt": 935,
+    "matched": 582,
+    "predictions": 1025,
+    "missed": 353,
+    "unmatched": 443,
+    "recall": 0.6224598930481283,
+    "precision": 0.5678048780487804,
+    "f1": 0.5938775510204082,
+    "mae": 13.125
+  }
+}

@@ -3,7 +3,7 @@
 import argparse
 from pathlib import Path
 
-from download_models import LAST, NEON, NEON_CONF, NEON_SIZE, V8
+from download_models import NEON, NEON21, NEON_CONF, NEON_SIZE, V8, profile
 from src.common import EXTS, device, fresh, load_model
 from src.inference import Photo, infer
 from visualize import save_detections, save_result
@@ -28,6 +28,12 @@ def options(parser, *, require_weights=True):
     parser.add_argument(
         "--conf", type=float, help=f"Порог NEON {NEON_CONF}, другие модели 0.30"
     )
+    parser.add_argument(
+        "--tta",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="Четыре прохода по каждому тайлу, два масштаба и отражение. Отключить через --no-tta.",
+    )
     parser.add_argument("--iou", type=float, default=0.65)
     parser.add_argument("--merge-iou", type=float, default=0.45)
     parser.add_argument("--min-area", type=int, default=16)
@@ -37,16 +43,15 @@ def options(parser, *, require_weights=True):
 
 
 def inference_args(a):
-    neon = a.weights.name == NEON
-    default_size = 640 if a.weights.name in (V8, LAST) else 1024
+    neon = a.weights.name in (NEON, NEON21)
+    size, conf, tta = profile(a.weights.name)
     return {
         "device": device(a.device),
         "tile": a.tile if a.tile is not None else (400 if neon else 1280),
         "overlap": a.overlap,
-        "imgsz": a.imgsz
-        if a.imgsz is not None
-        else (NEON_SIZE if neon else default_size),
-        "conf": a.conf if a.conf is not None else (NEON_CONF if neon else 0.30),
+        "imgsz": a.imgsz if a.imgsz is not None else size,
+        "conf": a.conf if a.conf is not None else conf,
+        "tta": tta if a.tta is None else a.tta,
         "iou": a.iou,
         "merge_iou": a.merge_iou,
         "min_area": a.min_area,

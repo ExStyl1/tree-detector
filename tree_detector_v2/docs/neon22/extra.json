@@ -1,0 +1,108 @@
+{
+  "dataset": "10.5281/zenodo.5914554",
+  "split": "extra",
+  "weights_sha256": "4a716bc4fa36f78b84ac472979e291eaef9036e750871dc7fe19b23f368f0012",
+  "index_sha256": "6cba032e2c9838c7b180459e35fcd45c9040cf62a93b3df5ed6e0c03c6debc05",
+  "settings": {
+    "imgsz": 384,
+    "tta": true,
+    "conf": 0.15,
+    "floor": 0.001,
+    "tile": 0,
+    "device": "cpu",
+    "gap": 3
+  },
+  "box": {
+    "precision": 0.5743145743145743,
+    "recall": 0.6622296173044925,
+    "mAP50": 0.647421829400697,
+    "mAP50_95": 0.23609678654128433,
+    "matched": 398,
+    "gt": 601,
+    "predictions": 693,
+    "mean_IoU_matched": 0.7026600673850357,
+    "mean_Dice_matched": 0.8208605132317607,
+    "IoU_per_GT": 0.4653223075195411,
+    "Dice_per_GT": 0.5435981435378382,
+    "adjacent_pairs": 710,
+    "separated_pairs": 328,
+    "separated_fraction": 0.4619718309859155
+  },
+  "mask": null,
+  "mae": 17.11111111111111,
+  "bias": 10.222222222222221,
+  "images": [
+    {
+      "file": "ABBY_063_2019.tif",
+      "site": "ABBY",
+      "truth": 57,
+      "predicted": 58,
+      "matched": 34,
+      "error": 1
+    },
+    {
+      "file": "ABBY_076_2019.tif",
+      "site": "ABBY",
+      "truth": 103,
+      "predicted": 114,
+      "matched": 83,
+      "error": 11
+    },
+    {
+      "file": "BONA_005_2019.tif",
+      "site": "BONA",
+      "truth": 59,
+      "predicted": 38,
+      "matched": 27,
+      "error": -21
+    },
+    {
+      "file": "BONA_012_2019.tif",
+      "site": "BONA",
+      "truth": 82,
+      "predicted": 109,
+      "matched": 68,
+      "error": 27
+    },
+    {
+      "file": "BONA_014_2019.tif",
+      "site": "BONA",
+      "truth": 63,
+      "predicted": 81,
+      "matched": 51,
+      "error": 18
+    },
+    {
+      "file": "BONA_018_2019.tif",
+      "site": "BONA",
+      "truth": 51,
+      "predicted": 114,
+      "matched": 35,
+      "error": 63
+    },
+    {
+      "file": "UNDE_001_2017.tif",
+      "site": "UNDE",
+      "truth": 66,
+      "predicted": 56,
+      "matched": 24,
+      "error": -10
+    },
+    {
+      "file": "UNDE_006_2017.tif",
+      "site": "UNDE",
+      "truth": 52,
+      "predicted": 54,
+      "matched": 28,
+      "error": 2
+    },
+    {
+      "file": "UNDE_065_2017.tif",
+      "site": "UNDE",
+      "truth": 68,
+      "predicted": 69,
+      "matched": 48,
+      "error": 1
+    }
+  ]
+}
